@@ -8,7 +8,7 @@ repos:
       # file type specific checks
       - id: check-yaml # verifies syntax of yaml files
         # Compose's own !reset tag. CI starts these files, which checks them too.
-        exclude: ^compose\.(sqlite|no-redis)\.yaml$
+        exclude: ^compose\.(image|no-redis|sqlite)\.yaml$
       - id: check-json # verifies syntax of json files
       - id: pretty-format-json # fixes indentation of json files
         args: ["--autofix", "--no-sort-keys"]

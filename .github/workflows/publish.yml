@@ -1,0 +1,167 @@
+name: Publish image
+
+# See docs/releasing.md. The image is named after the repository, so a new project has
+# nothing to edit here.
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  # Builds and tests both platforms, but publishes nothing. Not a required check: it
+  # runs only when something that shapes the image changes.
+  pull_request:
+    paths:
+      - .dockerignore
+      - .github/workflows/publish.yml
+      - Dockerfile
+      - package-lock.json
+      - scripts/smoke_test_image.sh
+      - uv.lock
+
+# A newer push to a pull request cancels its older run. A run that publishes always
+# finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    name: metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      image: ${{ steps.name.outputs.image }}
+      version: ${{ steps.meta.outputs.version }}
+      labels: ${{ steps.meta.outputs.labels }}
+      json: ${{ steps.meta.outputs.json }}
+    steps:
+      # Registry names are lowercase; repository names need not be.
+      - id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      # v1.2.3 gives 1.2.3, 1.2, 1 and latest, but no bare 0 for v0.x. A pre-release
+      # such as v1.2.3-rc.1 gives only its full version. main gives edge.
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ steps.name.outputs.image }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}},enable=${{ !startsWith(github.ref, 'refs/tags/v0.') }}
+            type=edge
+            type=sha
+        env:
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: index
+
+  build:
+    # Each platform is built and tested on its own kind of machine. The image is pushed
+    # without a tag, so nobody can pull it by name until every platform has passed.
+    name: build (${{ matrix.arch }})
+    needs: metadata
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      IMAGE: ${{ needs.metadata.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          labels: ${{ needs.metadata.outputs.labels }}
+          build-args: |
+            APP_VERSION=${{ needs.metadata.outputs.version }}
+            APP_COMMIT=${{ github.event.pull_request.head.sha || github.sha }}
+          # A pull request keeps the image on this machine, which cannot store
+          # attestations.
+          outputs: >-
+            ${{ github.event_name == 'pull_request'
+              && 'type=docker,name=app:smoke'
+              || format('type=image,name={0},push-by-digest=true,name-canonical=true,push=true', env.IMAGE) }}
+          provenance: ${{ github.event_name != 'pull_request' && 'mode=max' || 'false' }}
+          sbom: ${{ github.event_name != 'pull_request' }}
+          cache-from: type=gha,scope=image-${{ matrix.arch }}
+          cache-to: type=gha,scope=image-${{ matrix.arch }},mode=max
+      # Tests what was pushed, not a copy of it.
+      - name: Start the image with each database and cache setup
+        run: scripts/smoke_test_image.sh "$REF"
+        env:
+          REF: >-
+            ${{ github.event_name == 'pull_request'
+              && 'app:smoke'
+              || format('{0}@{1}', env.IMAGE, steps.build.outputs.digest) }}
+      - name: Save the digest
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir "$RUNNER_TEMP/digests"
+          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    # Joins the tested images into one that fits both platforms, and tags it.
+    name: publish
+    if: github.event_name != 'pull_request'
+    needs: [metadata, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ${{ needs.metadata.outputs.image }}
+      METADATA: ${{ needs.metadata.outputs.json }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digest-*
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag the image
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          mapfile -t options < <(jq -r '
+            (.tags[] | "--tag", .), (.annotations[] | "--annotation", .)' <<<"$METADATA")
+          digests=(*)
+          docker buildx imagetools create "${options[@]}" "${digests[@]/#/$IMAGE@sha256:}"
+      - name: List the tags in the run's summary
+        run: |
+          {
+            echo "### Published"
+            echo
+            jq -r '.tags[] | "- `\(.)`"' <<<"$METADATA"
+          } >>"$GITHUB_STEP_SUMMARY"
