@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Notifications - {{ site_name }}
+{% endblock title %}
+{% block content %}
+    <section class="mx-auto flex w-full max-w-3xl flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h1 class="text-2xl font-bold">Notifications</h1>
+            <div class="flex flex-wrap gap-2">
+                {% if unread_notifications %}
+                    <form method="post" action="{% url 'notifications:read_all' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary">Mark All as Read</button>
+                    </form>
+                {% endif %}
+                <a href="{% url 'notifications:settings' %}" class="btn btn-secondary">Settings</a>
+            </div>
+        </div>
+        {% if page_obj.object_list %}
+            <ul class="flex flex-col gap-3">
+                {% for notification in page_obj %}
+                    <li class="card flex flex-col gap-2 {% if not notification.read_at %}border-l-4 border-l-brand{% endif %}">
+                        <h2 class="font-semibold">
+                            {% if not notification.read_at %}<span class="text-brand">Unread:</span>{% endif %}
+                            {{ notification.title }}
+                        </h2>
+                        {% if notification.body %}<p>{{ notification.body }}</p>{% endif %}
+                        <p class="text-sm text-ink-muted">
+                            <time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"F j, Y, H:i e" }}</time>
+                        </p>
+                        <form method="post" class="flex flex-wrap gap-2">
+                            {% csrf_token %}
+                            {% if page_obj.number > 1 %}
+                                <input type="hidden" name="page" value="{{ page_obj.number }}" />
+                            {% endif %}
+                            {% if notification.link %}
+                                <button type="submit"
+                                        class="btn btn-primary"
+                                        formaction="{% url 'notifications:open' notification.pk %}"
+                                        aria-label="Open: {{ notification.title }}">Open</button>
+                            {% endif %}
+                            {% if not notification.read_at %}
+                                <button type="submit"
+                                        class="btn btn-secondary"
+                                        formaction="{% url 'notifications:read' notification.pk %}"
+                                        aria-label="Mark as read: {{ notification.title }}">Mark as Read</button>
+                            {% endif %}
+                            <button type="submit"
+                                    class="btn btn-secondary"
+                                    formaction="{% url 'notifications:delete' notification.pk %}"
+                                    aria-label="Delete: {{ notification.title }}">Delete</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% include "ui/pagination.html#pagination" %}
+
+        {% else %}
+            {% include "ui/empty_state.html#empty_state" with empty_title="You have no notifications." only %}
+        {% endif %}
+    </section>
+{% endblock content %}

@@ -28,6 +28,11 @@ FEATURES: tuple[Feature, ...] = (
         setting_key="FEATURE_ANNOUNCEMENTS",
         urls=frozenset({"blog:*"}),
     ),
+    Feature(
+        name="notifications",
+        setting_key="FEATURE_NOTIFICATIONS",
+        urls=frozenset({"notifications:*"}),
+    ),
 )
 
 

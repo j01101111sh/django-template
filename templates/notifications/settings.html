@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Notification Settings - {{ site_name }}
+{% endblock title %}
+{% block content %}
+    <section class="mx-auto flex w-full max-w-xl flex-col gap-4">
+        <h1 class="text-2xl font-bold">Notification Settings</h1>
+        <form method="post" class="card flex flex-col gap-4">
+            {% csrf_token %}
+            <p>Choose what you want to be notified about.</p>
+            {% include "ui/form_fields.html#form_fields" %}
+
+            <div class="flex justify-between gap-2">
+                <a href="{% url 'notifications:list' %}" class="btn btn-secondary">Cancel</a>
+                <button class="btn btn-primary" type="submit">Save Changes</button>
+            </div>
+        </form>
+    </section>
+{% endblock content %}

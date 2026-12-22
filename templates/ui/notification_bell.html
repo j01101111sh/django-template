@@ -1,0 +1,29 @@
+{% comment %}
+The link to the inbox in the header, with the number of unread notifications from
+`unread_notifications` (notifications.context_processors.unread).
+{% endcomment %}
+{% partialdef notification_bell %}
+    <a href="{% url 'notifications:list' %}" class="btn-icon relative">
+        <svg aria-hidden="true"
+             class="size-6"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0" />
+        </svg>
+        <span class="sr-only">Notifications{% if unread_notifications %}, {{ unread_notifications }} unread{% endif %}</span>
+        {% if unread_notifications %}
+            <span aria-hidden="true"
+                  class="absolute top-0.5 right-0 min-w-5 rounded-full bg-brand px-1 text-center text-xs leading-5 font-bold text-brand-ink">
+                {% if unread_notifications > 99 %}
+                    99+
+                {% else %}
+                    {{ unread_notifications }}
+                {% endif %}
+            </span>
+        {% endif %}
+    </a>
+{% endpartialdef %}

@@ -140,6 +140,11 @@ Write special characters in the user name or password as `%` codes, such as `%40
 The page gives the same answer whether or not an account exists. It sends at most 3 links
 per email address and 10 per IP address in each window of `LOGIN_FAILURE_WINDOW_SECONDS`.
 
+## Notifications about accounts
+
+Whoever gets a new password is [notified](notifications.md), and staff are when a
+lockout starts.
+
 ## Deleting an account
 
 Members delete their own account from **Edit Profile**, with their password. It is gone

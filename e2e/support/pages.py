@@ -34,6 +34,17 @@ def sign_in(page: Page, username: str, password: str) -> None:
     expect(page).to_have_url("/")
 
 
+def sign_up(page: Page, invite: str, username: str, password: str) -> None:
+    """Create an account with the invite link at the path ``invite``."""
+    visit(page, invite)
+    page.get_by_label("Username").fill(username)
+    page.get_by_label("Email").fill(f"{username}@example.com")
+    page.get_by_label("Password", exact=True).fill(password)
+    page.get_by_label("Password confirmation").fill(password)
+    page.get_by_role("button", name="Create Account").click()
+    expect(page).to_have_url("/users/login/")
+
+
 def sign_in_to_admin(page: Page, username: str, password: str) -> None:
     """Sign in on the admin's page, and stop at the admin's home page."""
     visit(page, "/admin/")

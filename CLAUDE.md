@@ -9,15 +9,15 @@ front end build and a Docker image. Projects start from it, so keep it general.
   Python packages are managed with `uv`.
 - PostgreSQL and Redis are the defaults, but a project may choose SQLite or skip Redis.
   Code must work with both. See `docs/database-and-cache.md`.
-- Apps are at the repository root: `core` (shared parts), `accounts` and `blog`
-  (announcements). Settings and startup code are in `config/`.
+- Apps are at the repository root: `core` (shared parts), `accounts`,
+  `notifications` and `blog` (announcements). Settings and startup code are in `config/`.
 - Apps use packages (`models/`, `views/`, `forms/`, `services/`, `tests/`) with one module
   per model, view, form or service.
 - Never put the product name in a package, module or app name. It comes from the
   `SITE_NAME` setting only.
 - Node is needed only to build: `frontend/src/` becomes `static/dist/`.
-- There is no task worker or scheduler. ADR 0003 describes one that was not built, so do
-  not rely on it.
+- There is no task queue, worker or scheduler. Work is done by the request that causes it.
+  See ADR 0006.
 
 ## Commands
 
@@ -52,6 +52,7 @@ invent a workaround.
   `docs/runtime-settings.md`.
 - Store datetimes as aware UTC.
 - Startup code must be safe to run again.
+- A new page in `docs/` also goes in a list in `docs/index.md`, or the docs build fails.
 - Never commit secrets.
 
 ## Workflow

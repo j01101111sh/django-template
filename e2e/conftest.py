@@ -7,9 +7,10 @@ from dataclasses import dataclass
 from typing import Any
 
 import pytest
-from playwright.sync_api import BrowserContext
+from playwright.sync_api import BrowserContext, Page
 
 from e2e.support.checks import BrowserErrors
+from e2e.support.pages import create_invite, sign_in_to_admin
 
 # Every test runs once in each of these windows. 360 px is the narrowest supported.
 WINDOWS: dict[str, dict[str, Any]] = {
@@ -82,3 +83,12 @@ def admin() -> Account:
 def new_account() -> Account:
     """Return a name and password that nobody has signed up with yet."""
     return Account(f"visitor-{secrets.token_hex(4)}", secrets.token_urlsafe(16))
+
+
+@pytest.fixture
+def invite(page: Page, admin: Account, new_account: Account) -> str:
+    """Return the path of a new invite link, and leave the browser signed out."""
+    sign_in_to_admin(page, admin.username, admin.password)
+    path = create_invite(page, note=new_account.username)
+    page.context.clear_cookies()
+    return path
