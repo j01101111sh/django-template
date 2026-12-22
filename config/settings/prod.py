@@ -2,8 +2,15 @@
 
 from config.env import env
 from config.settings.base import *  # noqa: F403  # extends the base settings
+from config.settings.base import LOG_FORMAT, LOGGING
 
 DEBUG = False
+
+# Log collectors read JSON best. LOG_FORMAT still wins.
+if not LOG_FORMAT:
+    LOGGING["handlers"]["console"]["formatter"] = "json"
+
+SENTRY_ENVIRONMENT = "production"
 
 # collectstatic writes compressed files with a content hash in their names, and
 # WhiteNoise serves them with far-future cache headers.

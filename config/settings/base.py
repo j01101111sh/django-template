@@ -12,6 +12,12 @@ from dotenv import load_dotenv
 
 from config.database import DATABASE_CHOICES, cache_from_url, database_from_url
 from config.env import env
+from config.log_config import (
+    build_logging,
+    parse_format,
+    parse_level,
+    parse_logger_levels,
+)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -66,6 +72,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # First, so that every log line of a request has its ID and the full duration.
+    "core.middleware.RequestIdMiddleware",
+    "core.middleware.RequestSummaryMiddleware",
     "django.middleware.security.SecurityMiddleware",
     # WhiteNoise's documentation asks for it directly after SecurityMiddleware.
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -183,95 +192,47 @@ LOGIN_URL = "login"  # Points to the named URL pattern 'login'
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
 
-# Logging Configuration
-LOGS_DIR = BASE_DIR / "logs"
-LOGS_DIR.mkdir(parents=True, exist_ok=True)
+# Logging and error reporting. See docs/logging.md and docs/error-reporting.md.
+LOG_LEVEL = parse_level(
+    env.get_str(
+        "LOG_LEVEL",
+        default="INFO",
+        description="Lowest level to log: DEBUG, INFO, WARNING, ERROR or CRITICAL.",
+    ),
+)
+LOG_LEVELS = parse_logger_levels(
+    env.get_list(
+        "LOG_LEVELS",
+        default=[],
+        description="Comma-separated levels for single loggers, such as "
+        "blog=DEBUG,django.request=ERROR. They win over LOG_LEVEL.",
+    ),
+)
+LOG_FORMAT = env.get_str(
+    "LOG_FORMAT",
+    default="",
+    description="text or json. When empty: json in production, text elsewhere.",
+)
+LOGGING = build_logging(
+    level=LOG_LEVEL,
+    log_format=parse_format(LOG_FORMAT or "text"),
+    logger_levels=LOG_LEVELS,
+)
 
-LOG_LEVEL = env.get_str(
-    "LOG_LEVEL",
-    default="WARNING",
-    description="Lowest level written to the log file: DEBUG, INFO, WARNING, ERROR "
-    "or CRITICAL.",
-)
-LOG_BACKUP_INTERVAL_HOURS = env.get_int(
-    "LOG_BACKUP_INTERVAL_HOURS",
-    default=1,
-    description="Hours between log file rotations.",
-)
-LOG_BACKUP_COUNT = env.get_int(
-    "LOG_BACKUP_COUNT",
-    default=24 * 30,
-    description="Number of rotated log files to keep.",
+SLOW_REQUEST_MS = env.get_int(
+    "SLOW_REQUEST_MS",
+    default=2000,
+    description="Requests that take at least this many milliseconds log a summary "
+    "line. 0 logs every request.",
 )
 
-# Typed loosely so environment modules can override single options.
-LOGGING: dict[str, Any] = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "formatters": {
-        "verbose": {
-            "format": "{asctime} [{levelname}] {name}: {message}",
-            "style": "{",
-        },
-    },
-    "handlers": {
-        "file": {
-            "level": LOG_LEVEL,
-            "class": "logging.handlers.TimedRotatingFileHandler",
-            "filename": LOGS_DIR / "django.log",
-            "formatter": "verbose",
-            "when": "H",
-            "interval": LOG_BACKUP_INTERVAL_HOURS,
-            "backupCount": LOG_BACKUP_COUNT,
-        },
-    },
-    "root": {
-        "handlers": ["file"],
-        "level": "WARNING",
-    },
-    "loggers": {
-        "django": {
-            "handlers": ["file"],
-            "level": "INFO",
-            "propagate": False,
-        },
-        "django.db.backends": {
-            "handlers": ["file"],
-            "level": "DEBUG",  # Only logs SQL if DEBUG=True in settings
-            "propagate": False,
-        },
-        "django.request": {
-            "handlers": ["file"],
-            "level": "WARNING",  # Logs 4xx as WARNING, 5xx as ERROR
-            "propagate": False,
-        },
-        "django.security": {
-            "handlers": ["file"],
-            "level": "INFO",
-            "propagate": False,
-        },
-        "config": {
-            "handlers": ["file"],
-            "level": "INFO",
-            "propagate": False,
-        },
-        "core": {
-            "handlers": ["file"],
-            "level": "INFO",
-            "propagate": False,
-        },
-        "accounts": {
-            "handlers": ["file"],
-            "level": "INFO",
-            "propagate": False,
-        },
-        "blog": {
-            "handlers": ["file"],
-            "level": "INFO",
-            "propagate": False,
-        },
-    },
-}
+SENTRY_DSN = env.get_str(
+    "SENTRY_DSN",
+    default="",
+    description="Sentry project DSN. When empty, no errors are reported.",
+    secret=True,
+)
+SENTRY_ENVIRONMENT = "development"
 
 ADMIN_URL = env.get_str(
     "ADMIN_URL",
