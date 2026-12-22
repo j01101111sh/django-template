@@ -13,6 +13,9 @@ RUN pip install --upgrade pip
 ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
 
+# manage.py defaults to the development settings, so choose production here
+ENV DJANGO_SETTINGS_MODULE config.settings.prod
+
 # Install os dependencies for our mini vm
 RUN apt-get update && apt-get install -y \
     # for postgres

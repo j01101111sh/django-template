@@ -38,7 +38,14 @@ jobs:
         run: uv sync --frozen
 
       - name: Generate staticfiles to mimic production
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          ALLOWED_HOSTS: localhost
+          DATABASE_URL: sqlite:///db.sqlite3
         run: uv run python manage.py collectstatic --noinput
+
+      - name: Check the configuration reference is current
+        run: uv run python manage.py generate_config_reference --check
 
       - name: Run Django Tests
         run: uv run pytest -n auto
@@ -57,13 +64,6 @@ jobs:
         with:
           name: coverage-report
           path: htmlcov/
-
-      - name: Upload Django Log
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: django-log
-          path: logs/django.log
 
   format:
     name: Check Code
