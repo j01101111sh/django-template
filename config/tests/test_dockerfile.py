@@ -12,11 +12,18 @@ from django.conf import settings
 BASE_DIR = Path(settings.BASE_DIR)
 
 
-def test_python_version_matches_the_project() -> None:
-    """The image runs the Python version that ``.python-version`` pins."""
+@pytest.mark.parametrize(
+    ("dockerfile", "image"),
+    [
+        ("Dockerfile", "python:{version}-slim-"),
+        (".devcontainer/Dockerfile", "ghcr.io/astral-sh/uv:python{version}-"),
+    ],
+)
+def test_python_version_matches_the_project(dockerfile: str, image: str) -> None:
+    """Both images use the Python version that ``.python-version`` pins."""
     version = (BASE_DIR / ".python-version").read_text(encoding="utf-8").strip()
-    dockerfile = (BASE_DIR / "Dockerfile").read_text(encoding="utf-8")
-    assert f"\nFROM python:{version}-slim-" in dockerfile
+    text = (BASE_DIR / dockerfile).read_text(encoding="utf-8")
+    assert f"\nFROM {image.format(version=version)}" in f"\n{text}"
 
 
 @pytest.mark.parametrize("dockerfile", ["Dockerfile", ".devcontainer/Dockerfile"])

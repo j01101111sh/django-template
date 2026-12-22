@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:python3.14-trixie
+FROM ghcr.io/astral-sh/uv:python3.15-trixie
 
 # postgresql-client provides psql, which `manage.py dbshell` runs. Node needs libatomic1.
 RUN apt-get update && apt-get install -y --no-install-recommends \
