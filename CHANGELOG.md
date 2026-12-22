@@ -9,6 +9,7 @@ What changed for people who run or build on this project. The format follows
 
 ### Added
 
+- An operations dashboard for staff at `/ops/`, with panels that apps can add to.
 - The first administrator from environment variables or a one-time setup link, invite links,
   and a limit on open sign-up.
 - Docker images for amd64 and arm64 in the GitHub Container Registry, and the version and

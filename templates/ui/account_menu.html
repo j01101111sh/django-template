@@ -22,6 +22,10 @@ it works without any script and closes on Escape or an outside click.
         </li>
         {% if user.is_staff %}
             <li>
+                <a href="{% url 'ops_dashboard' %}"
+                   class="flex min-h-tap items-center rounded-md px-3 text-sm font-medium no-underline hover:bg-surface-muted">Operations</a>
+            </li>
+            <li>
                 <a href="{% url 'admin:index' %}"
                    class="flex min-h-tap items-center rounded-md px-3 text-sm font-medium no-underline hover:bg-surface-muted">Site admin</a>
             </li>

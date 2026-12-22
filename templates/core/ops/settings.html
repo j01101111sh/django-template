@@ -1,0 +1,10 @@
+<div class="grid items-start gap-4 md:grid-cols-2">
+    <div class="flex min-w-0 flex-col gap-2">
+        <h3 class="font-semibold">Features</h3>
+        {% include "ui/data_table.html#data_table" with table=features_table only %}
+    </div>
+    <div class="flex min-w-0 flex-col gap-2">
+        <h3 class="font-semibold">Runtime settings</h3>
+        {% include "ui/data_table.html#data_table" with table=sources_table only %}
+    </div>
+</div>
