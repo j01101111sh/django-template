@@ -1,19 +1,25 @@
 {
   "name": "django-template (Django 6)",
-  "build": {
-    "dockerfile": "Dockerfile",
-    "context": ".."
-  },
-  "features": {
-    "ghcr.io/devcontainers/features/node:2": {
-      "version": "24"
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "vscode",
+  "postCreateCommand": "./dev_setup.sh",
+  "forwardPorts": [
+    8000
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "Site",
+      "onAutoForward": "notify"
     }
   },
   "customizations": {
     "vscode": {
       "settings": {
-        "python.defaultInterpreterPath": "/usr/local/bin/python",
-        "python-envs.defaultEnvManager": "ms-python.python:system",
+        "python.defaultInterpreterPath": "/home/vscode/venv/bin/python",
+        "python-envs.defaultEnvManager": "ms-python.python:venv",
         "python.terminal.activateEnvironment": true,
         "editor.formatOnSave": true,
         "python.languageServer": "None",
@@ -34,7 +40,5 @@
         "astral-sh.ty"
       ]
     }
-  },
-  "remoteUser": "root",
-  "postCreateCommand": "bash dev_setup.sh"
+  }
 }

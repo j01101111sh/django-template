@@ -12,6 +12,10 @@ The same variables work in development, tests and production. The database is al
 an explicit choice: with none set, or with any other kind of URL, the app stops at
 startup and shows both options.
 
+The dev container runs PostgreSQL and Redis.
+[Dev container and Codespaces](codespaces.md#use-sqlite-or-go-without-redis) shows how
+to remove either.
+
 ## Choosing a database
 
 **PostgreSQL** suits anything with several web processes, background workers or more

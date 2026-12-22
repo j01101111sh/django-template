@@ -25,9 +25,11 @@ secure cookies, because the project has no settings for them yet. Any other
 warning fails the job. The list is `PENDING_DEPLOY_WARNINGS` in
 `scripts/check.sh`.
 
-Two more workflows run beside CI. `codeql.yml` reports the `Analyze (python)` and
+Three more workflows run beside CI. `codeql.yml` reports the `Analyze (python)` and
 `CodeQL` checks, which should also be required. `dependabot-sync.yml` updates
-`requirements.txt` on Dependabot's pull requests and should not be.
+`requirements.txt` on Dependabot's pull requests and should not be. `devcontainer.yml`
+creates the [dev container](codespaces.md) and starts the site in it. It runs only
+when the container's files change, so it must not be required either.
 
 ## Required checks
 

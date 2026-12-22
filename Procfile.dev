@@ -1,0 +1,3 @@
+# Every development process, one per line. scripts/dev.sh runs them together.
+web: python manage.py runserver
+frontend: npm run dev
