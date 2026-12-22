@@ -14,10 +14,10 @@ Every setting the app reads from the environment. Set them in the environment or
 in a `.env` file (see `.env.example`); the environment wins. An empty value counts
 as unset.
 
-Production refuses to start when a variable marked as required is missing.
+The app refuses to start when a variable marked as required is missing.
 """
 
-_COLUMNS = ("Variable", "Type", "Default", "Required in production", "Description")
+_COLUMNS = ("Variable", "Type", "Default", "Required", "Description")
 
 
 def _cell(text: str) -> str:
@@ -40,12 +40,13 @@ def _format_default(var: EnvVar) -> str:
 
 
 def _format_required(var: EnvVar) -> str:
-    """Return whether production requires the variable."""
-    if not var.required_in_prod:
+    """Return where the variable is required."""
+    if not (var.required_everywhere or var.required_in_prod):
         return "no"
+    where = "yes" if var.required_everywhere else "in production"
     if var.alternative is not None:
-        return f"yes, unless `{var.alternative}` is set"
-    return "yes"
+        return f"{where}, unless `{var.alternative}` is set"
+    return where
 
 
 def _row(cells: Sequence[str]) -> str:

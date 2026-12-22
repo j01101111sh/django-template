@@ -11,7 +11,9 @@ dependencies = [
     "django-crispy-forms>=2.6",
     "markdown>=3.10.1",
     "nh3>=0.3.4",
+    "psycopg[binary]>=3.3.4",
     "python-dotenv>=1.2.2",
+    "redis>=8.2",
     "whitenoise>=6.12.0",
 ]
 
@@ -32,7 +34,6 @@ dev = [
 ]
 prod = [
     "gunicorn>=25.3.0",
-    "psycopg[binary]>=3.3.4",
 ]
 
 [tool.ruff]

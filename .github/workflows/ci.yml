@@ -55,10 +55,14 @@ jobs:
           - database: postgres
             postgres-image: postgres:18
             database-url: postgres://postgres:postgres@localhost:5432/app
+            redis-image: redis:8
+            redis-url: redis://localhost:6379/0
           # An empty image means the service container is not started.
           - database: sqlite
             postgres-image: ''
             database-url: sqlite:///db.sqlite3
+            redis-image: ''
+            redis-url: ''
     services:
       postgres:
         image: ${{ matrix.postgres-image }}
@@ -72,8 +76,18 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      redis:
+        image: ${{ matrix.redis-image }}
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       DATABASE_URL: ${{ matrix.database-url }}
+      REDIS_URL: ${{ matrix.redis-url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,8 +96,7 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-      # The prod group holds the PostgreSQL driver.
-      - run: uv sync --locked --group prod
+      - run: uv sync --locked
       - run: uv run python manage.py check --fail-level WARNING
       - run: uv run python manage.py makemigrations --check --dry-run
       - run: uv run python manage.py generate_config_reference --check

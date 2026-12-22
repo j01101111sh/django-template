@@ -3,6 +3,7 @@
 from typing import override
 
 from django.apps import AppConfig
+from django.db.models.signals import post_migrate
 
 
 class CoreConfig(AppConfig):
@@ -12,5 +13,7 @@ class CoreConfig(AppConfig):
 
     @override
     def ready(self) -> None:
-        """Import signals when the app is ready."""
-        import core.signals  # noqa: F401  # registers the signal receivers
+        """Connect the signal receivers when the app is ready."""
+        from core.signals import create_cache_table
+
+        post_migrate.connect(create_cache_table, sender=self)

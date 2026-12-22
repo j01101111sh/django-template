@@ -7,14 +7,14 @@ Every setting the app reads from the environment. Set them in the environment or
 in a `.env` file (see `.env.example`); the environment wins. An empty value counts
 as unset.
 
-Production refuses to start when a variable marked as required is missing.
+The app refuses to start when a variable marked as required is missing.
 
-| Variable | Type | Default | Required in production | Description |
+| Variable | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `ADMIN_URL` | str | `admin/` | no | Reserved for the admin's URL path. Not used yet: the admin is always served at admin/. |
-| `ALLOWED_HOSTS` | list | empty | yes | Comma-separated host names the site is served from. |
+| `ALLOWED_HOSTS` | list | empty | in production | Comma-separated host names the site is served from. |
 | `CSRF_TRUSTED_ORIGINS` | list | empty | no | Comma-separated origins, with scheme, trusted for unsafe requests such as form posts. |
-| `DATABASE_URL` | str | empty | yes, unless `PGDATABASE` is set | Database connection URL, such as postgres://user:password@host:5432/name. Wins over the PG* variables. With neither set, development and tests use SQLite. |
+| `DATABASE_URL` | str | empty | yes, unless `PGDATABASE` is set | Database connection URL: postgres://user:password@host:5432/name for PostgreSQL, or sqlite:///db.sqlite3 for SQLite. Wins over the PG* variables. |
 | `LOG_BACKUP_COUNT` | int | `720` | no | Number of rotated log files to keep. |
 | `LOG_BACKUP_INTERVAL_HOURS` | int | `1` | no | Hours between log file rotations. |
 | `LOG_LEVEL` | str | `WARNING` | no | Lowest level written to the log file: DEBUG, INFO, WARNING, ERROR or CRITICAL. |
@@ -23,5 +23,6 @@ Production refuses to start when a variable marked as required is missing.
 | `PGPASSWORD` | str | empty | no | PostgreSQL password. |
 | `PGPORT` | int | `5432` | no | PostgreSQL port. |
 | `PGUSER` | str | empty | no | PostgreSQL user. |
-| `SECRET_KEY` | str | *(secret)* | yes | Django secret key used for signing. Changing it logs everyone out. |
+| `REDIS_URL` | str | empty | no | Redis connection URL for the cache, such as redis://host:6379/0. When empty, the cache is a database table. |
+| `SECRET_KEY` | str | *(secret)* | in production | Django secret key used for signing. Changing it logs everyone out. |
 | `SITE_NAME` | str | `Django Template` | no | Display name shown in page titles, the navigation bar and the footer. |

@@ -38,6 +38,11 @@ if [ ! -f .env ]; then
     echo "CSRF_TRUSTED_ORIGINS=https://localhost:8000,https://*.github.dev,https://*.app.github.dev" >> .env
     echo "ALLOWED_HOSTS=*" >> .env
     echo "LOG_LEVEL=INFO" >> .env
+    if [ -z "${DATABASE_URL:-}" ] && [ -z "${PGDATABASE:-}" ]; then
+        # This script starts no database server, so it chooses SQLite.
+        echo "DATABASE_URL=sqlite:///db.sqlite3" >> .env
+        echo -e "${YELLOW}Using SQLite. For PostgreSQL and Redis, set DATABASE_URL and REDIS_URL in .env (see .env.example).${NC}"
+    fi
     echo -e "${GREEN}Done: .env created.${NC}"
 else
     echo -e "${GREEN}.env file already exists. Skipping generation.${NC}"
@@ -71,15 +76,11 @@ else:
     print('\033[0;32mDev user already exists. Skipping creation.\033[0m');
 "
 
-# 6. Set up cache table
-echo -e "${CYAN}Creating cache table...${NC}"
-uv run python manage.py createcachetable
-
-# 7. Populate Development Data
+# 6. Populate Development Data
 echo -e "${CYAN}Populating development data...${NC}"
 uv run python manage.py populate_dev_data
 
-# 8. Verify Setup
+# 7. Verify Setup
 echo -e "${CYAN}Verifying setup...${NC}"
 uv run python manage.py check
 
