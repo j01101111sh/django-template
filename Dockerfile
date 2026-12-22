@@ -1,5 +1,5 @@
 # Build the front end. Only its output is copied into the final image below.
-FROM node:24-slim AS frontend
+FROM node:26-slim AS frontend
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
