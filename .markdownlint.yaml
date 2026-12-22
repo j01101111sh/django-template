@@ -1,0 +1,3 @@
+# Tables cannot wrap, so the line length limit skips them.
+MD013:
+  tables: false

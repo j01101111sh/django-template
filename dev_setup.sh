@@ -35,10 +35,7 @@ uv run pre-commit install --install-hooks
 if [ ! -f .env ]; then
     echo -e "${YELLOW}.env file not found. Generating new file with Django SECRET_KEY...${NC}"
     echo "SECRET_KEY=$(uv run python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')" > .env
-    echo -e "${YELLOW}Setting DEBUG to True for dev environments...${NC}"
-    echo "DEBUG=True" >> .env
     echo "CSRF_TRUSTED_ORIGINS=https://localhost:8000,https://*.github.dev,https://*.app.github.dev" >> .env
-    echo "ADMIN_URL=admin/" >> .env
     echo "ALLOWED_HOSTS=*" >> .env
     echo "LOG_LEVEL=INFO" >> .env
     echo -e "${GREEN}Done: .env created.${NC}"
