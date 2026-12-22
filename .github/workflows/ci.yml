@@ -2,128 +2,156 @@ name: CI
 
 on:
   pull_request:
-    branches: [ "main" ]
+  push:
+    branches: [main]
 
+# A newer push to a pull request cancels the run it replaces. Runs on main are
+# never cancelled, so every merge gets a full result.
 concurrency:
-  group: ${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  SECRET_KEY: "django-insecure-test-key-for-ci-environment"
-  LOG_LEVEL: "DEBUG"
+permissions:
+  contents: read
 
-  PYTHON_VERSION: "3.14"
-
+# The job names are the status checks that the ruleset on main requires (see
+# docs/ci.md). Renaming a job means updating the ruleset too.
 jobs:
-  test:
-    name: Run Tests
+  ruff:
+    name: ruff
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-          cache-suffix: "python-${{ env.PYTHON_VERSION }}"
+      - run: uv sync --locked
+      - run: uv run ruff check --output-format github .
+      - run: uv run ruff format --check --diff .
 
-      - name: Install Python ${{ env.PYTHON_VERSION }}
-        run: uv python install ${{ env.PYTHON_VERSION }}
+  types:
+    # Named for what it checks rather than the tool, so changing the type
+    # checker does not change the required check.
+    name: types
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ty check --output-format github
 
-      - name: Install dependencies
-        run: uv sync --frozen
-
-      - name: Generate staticfiles to mimic production
+  pytest:
+    name: pytest (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - database: postgres
+            postgres-image: postgres:18
+            database-url: postgres://postgres:postgres@localhost:5432/app
+          # An empty image means the service container is not started.
+          - database: sqlite
+            postgres-image: ''
+            database-url: sqlite:///db.sqlite3
+    services:
+      postgres:
+        image: ${{ matrix.postgres-image }}
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: ${{ matrix.database-url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # diff-cover compares with main, so it needs the history.
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      # The prod group holds the PostgreSQL driver.
+      - run: uv sync --locked --group prod
+      - run: uv run python manage.py check --fail-level WARNING
+      - run: uv run python manage.py makemigrations --check --dry-run
+      - run: uv run python manage.py generate_config_reference --check
+      - name: Collect static files as production does
+        run: uv run python manage.py collectstatic --noinput
         env:
           DJANGO_SETTINGS_MODULE: config.settings.prod
+          SECRET_KEY: ci-only
           ALLOWED_HOSTS: localhost
-          DATABASE_URL: sqlite:///db.sqlite3
-        run: uv run python manage.py collectstatic --noinput
-
-      - name: Check the configuration reference is current
-        run: uv run python manage.py generate_config_reference --check
-
-      - name: Run Django Tests
-        run: uv run pytest -n auto
-
-      - name: Enforce Diff Coverage
+      - run: uv run pytest -n auto
+      - name: Report coverage of the changed lines
+        if: github.event_name == 'pull_request'
         run: uv run diff-cover coverage.xml --compare-branch=origin/main --fail-under=0
-
-      - name: Check for updated dependencies
-        run: |
-          uv export --format requirements.txt --no-dev --group prod --output-file requirements.txt --no-hashes --frozen
-          git diff --exit-code requirements.txt
-
-      - name: Upload Coverage Report
+      - name: Upload the coverage report
         if: always()
-        uses: actions/upload-artifact@v7 # Updated to v4
+        uses: actions/upload-artifact@v7
         with:
-          name: coverage-report
+          name: coverage-report-${{ matrix.database }}
           path: htmlcov/
 
-  format:
-    name: Check Code
+  pre-commit:
+    # Runs the other pre-commit hooks on every file, so nothing skipped
+    # locally can merge.
+    name: pre-commit
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-          cache-suffix: "python-${{ env.PYTHON_VERSION }}"
-
-      - name: Install Python ${{ env.PYTHON_VERSION }}
-        run: uv python install ${{ env.PYTHON_VERSION }}
-
-      - name: Install dependencies
-        run: uv sync --frozen
-
-      - name: Cache pre-commit hooks
-        uses: actions/cache@v6
+      - run: uv sync --locked
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
           restore-keys: |
             pre-commit-${{ runner.os }}-
+      - run: uv run pre-commit run --all-files --show-diff-on-failure --color always
+        env:
+          # ruff and ty have their own jobs. The branch hook blocks local
+          # commits to main, and this job also runs on main.
+          SKIP: ruff,ruff-format,ty,no-commit-to-branch
 
-      - name: Run pre-commit hooks
-        run: uv run pre-commit run --all-files --show-diff-on-failure
-
-  prod:
-    name: Check Prod Files
+  security:
+    name: security
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-          cache-suffix: "python-${{ env.PYTHON_VERSION }}"
+      - run: uv sync --locked
+      - name: Django deployment checks
+        run: scripts/check.sh deploy
+      - name: Audit runtime dependencies
+        run: scripts/check.sh audit
 
-      - name: Install Python ${{ env.PYTHON_VERSION }}
-        run: uv python install ${{ env.PYTHON_VERSION }}
-
-      - name: Check for missing migrations
-        run: uv run python manage.py makemigrations --check --dry-run
-
-      - name: Check for updated dependencies
-        run: |
-          uv export --format requirements.txt --no-dev --group prod --output-file requirements.txt --no-hashes --frozen
-          git diff --exit-code requirements.txt
-
-      - name: Build Docker image
-        run: docker build .
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Check that requirements.txt matches uv.lock
+        run: scripts/check.sh requirements
+      - run: docker build .

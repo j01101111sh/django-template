@@ -1,0 +1,73 @@
+# Continuous integration
+
+`.github/workflows/ci.yml` checks every pull request and runs again on every push
+to `main`. A newer push to a pull request cancels its older run; runs on `main`
+always finish.
+
+## Jobs
+
+| Check | What it runs | Require it? |
+| --- | --- | --- |
+| `ruff` | `ruff check` and `ruff format --check` on the whole repository | yes |
+| `types` | the strict type check | yes |
+| `pytest (postgres)` | Django's system, migration and configuration reference checks, `collectstatic` with the production settings, then the tests, on PostgreSQL | yes |
+| `pytest (sqlite)` | the same on SQLite, with no database service | yes |
+| `pre-commit` | every other pre-commit hook on all files | yes |
+| `docker` | checks that `requirements.txt` matches `uv.lock`, then builds the image | yes |
+| `security` | `check --deploy` on the production settings, and `pip-audit` on the runtime dependencies | no |
+
+`security` is not required because a newly published advisory would block pull
+requests that have nothing to do with it. Look at it when it fails.
+
+The deployment check ignores four warnings, for HSTS, the HTTPS redirect and
+secure cookies, because the project has no settings for them yet. Any other
+warning fails the job. The list is `PENDING_DEPLOY_WARNINGS` in
+`scripts/check.sh`.
+
+Two more workflows run beside CI. `codeql.yml` reports the `Analyze (python)` and
+`CodeQL` checks, which should also be required. `dependabot-sync.yml` updates
+`requirements.txt` on Dependabot's pull requests and should not be.
+
+## Required checks
+
+A repository admin sets these under **Settings → Rules → Rulesets**, in the
+ruleset for `main`. A check can be picked once it has run.
+
+A check's name is its job's `name`. If you rename a job, update the ruleset at the
+same time: a required check that never reports blocks every merge.
+
+## Running the checks locally
+
+```sh
+scripts/check.sh
+```
+
+This prints one `[PASS]` or `[FAIL]` line per step, with the output of any step that
+fails, and exits with an error if any did. The `pre-commit` step can fix files in
+place, as it does on commit, and `audit` needs network access.
+
+Name steps to run only those:
+
+```sh
+scripts/check.sh ruff format types
+```
+
+| Step | CI job |
+| --- | --- |
+| `lock` | every job that installs dependencies |
+| `ruff`, `format` | `ruff` |
+| `types` | `types` |
+| `pre-commit` | `pre-commit` |
+| `django`, `migrations`, `config-reference`, `pytest` | `pytest (postgres)` and `pytest (sqlite)` |
+| `deploy`, `audit` | `security` |
+| `requirements` | `docker` |
+| `docker` | `docker`; runs only when named |
+
+The tests use the database your environment or `.env` configures, which is SQLite
+when nothing is set. To run them on PostgreSQL, install the driver and point
+`DATABASE_URL` at a server whose user may create databases:
+
+```sh
+uv sync --group prod
+DATABASE_URL=postgres://user:password@localhost:5432/name scripts/check.sh pytest
+```
