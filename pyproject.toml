@@ -36,7 +36,7 @@ dev = [
     "types-pyyaml>=6.0.12.20261220",
 ]
 prod = [
-    "gunicorn>=25.3.0",
+    "gunicorn>=27.0.1",
 ]
 
 [tool.ruff]
