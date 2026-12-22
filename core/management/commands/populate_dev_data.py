@@ -1,34 +1,28 @@
 """Management command that fills the database with development data."""
 
-import logging
 from typing import override
 
-from django.core.management.base import BaseCommand
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.base import BaseCommand, CommandError
 
-logger = logging.getLogger(__name__)
+from accounts.services.dev_users import create_dev_users
 
 
 class Command(BaseCommand):
-    """Management command to populate the database with development data.
+    """Add development data. Running it again adds only what is missing.
 
-    This is a wrapper that calls individual population commands.
+    Call each app's own data service from ``handle``.
     """
 
-    help = "Generates all development data"
+    help = "Adds development data: the accounts admin and dev. Needs DEBUG."
 
     @override
     def handle(self, *args: object, **options: object) -> None:
-        """Executes the data generation process by calling sub-commands."""
-        self.stdout.write("Starting full data generation...")
-        logger.info("Starting populate_dev_data command")
-
+        """Create the development data that does not exist yet."""
         try:
-            pass
-        except Exception as e:
-            self.stdout.write(self.style.ERROR(f"Error generating data: {e}"))
-            raise e
-
-        self.stdout.write(
-            self.style.SUCCESS("Successfully generated all development data."),
-        )
-        logger.info("Finished populate_dev_data command")
+            created = create_dev_users()
+        except ImproperlyConfigured as exc:
+            raise CommandError(str(exc)) from exc
+        for username in created:
+            self.stdout.write(f"Created the account {username}, password {username}.")
+        self.stdout.write(self.style.SUCCESS("Development data is ready."))

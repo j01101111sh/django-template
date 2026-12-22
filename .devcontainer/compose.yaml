@@ -1,0 +1,52 @@
+# The dev container: the workspace, PostgreSQL and Redis.
+# To use SQLite or go without Redis, see docs/codespaces.md.
+services:
+  app:
+    build:
+      context: .
+    # Keeps the container running. The editor attaches to it.
+    command: sleep infinity
+    init: true
+    environment:
+      # These win over .env.
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/app
+      REDIS_URL: redis://redis:6379/0
+      # Codespaces serves the site at https://<codespace>-8000.app.github.dev, and
+      # can pass requests on with localhost as the host.
+      ALLOWED_HOSTS: localhost,127.0.0.1,.app.github.dev
+      CSRF_TRUSTED_ORIGINS: http://localhost:8000,https://localhost:8000,https://*.app.github.dev
+    volumes:
+      - ..:/workspace:cached
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: while the image creates the database, its temporary server
+      # answers on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "app"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:

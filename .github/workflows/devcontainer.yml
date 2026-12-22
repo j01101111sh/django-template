@@ -1,0 +1,42 @@
+name: Dev container
+
+# Not a required check: it runs only when something the dev container uses changes.
+on:
+  pull_request:
+    paths:
+      - .devcontainer/**
+      - .github/workflows/devcontainer.yml
+      - Procfile.dev
+      - dev_setup.sh
+      - scripts/dev.sh
+      - uv.lock
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DEVCONTAINER_CLI: "@devcontainers/cli@0.93.0"
+
+jobs:
+  devcontainer:
+    name: devcontainer
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create the dev container, which runs dev_setup.sh
+        run: npx --yes "$DEVCONTAINER_CLI" up --workspace-folder .
+      - name: Start the site with one command
+        run: |
+          npx --yes "$DEVCONTAINER_CLI" exec --workspace-folder . bash -c '
+            scripts/dev.sh &
+            curl --silent --show-error --fail --output /dev/null \
+              --retry 30 --retry-delay 1 --retry-connrefused http://localhost:8000/
+            status=$?
+            kill $!
+            exit $status
+          '
