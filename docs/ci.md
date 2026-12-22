@@ -14,7 +14,7 @@ always finish.
 | `pytest (postgres)` | Django's system, migration and configuration reference checks, `collectstatic` with the production settings, then the tests, on PostgreSQL with Redis | yes |
 | `pytest (sqlite)` | the same on SQLite without Redis | yes |
 | `pre-commit` | every other pre-commit hook on all files | yes |
-| `docker` | checks that `requirements.txt` matches `uv.lock`, then builds the image | yes |
+| `docker` | checks that `requirements.txt` matches `uv.lock`, then builds the image and [starts it](docker.md#testing-the-image) on SQLite, and on PostgreSQL with Redis | yes |
 | `security` | `check --deploy` on the production settings, and `pip-audit` on the runtime dependencies | no |
 
 `security` is not required because a newly published advisory would block pull

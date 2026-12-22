@@ -19,6 +19,7 @@ from config.log_config import (
     parse_logger_levels,
 )
 from config.runtime_settings import register_runtime_settings
+from config.secret_keys import DATA_DIR_DESCRIPTION, load_saved_keys
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -26,10 +27,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 # Load variables from a local .env file. Real environment variables always win.
 load_dotenv(BASE_DIR / ".env")
 
+# Joining an absolute path replaces BASE_DIR, and joining an empty one keeps it.
+DATA_DIR = BASE_DIR / env.get_str(
+    "DATA_DIR",
+    default="",
+    description=DATA_DIR_DESCRIPTION,
+)
+
+# Commands run beside the entrypoint, such as `docker exec`, need the keys it saved.
+load_saved_keys(DATA_DIR)
+
 SECRET_KEY = env.get_str(
     "SECRET_KEY",
     default="django-insecure-dev-only-change-me",
-    description="Django secret key used for signing. Changing it logs everyone out.",
+    description="Django secret key used for signing. Changing it logs everyone out. "
+    "The Docker image generates one when it is empty.",
     required_in_prod=True,
     secret=True,
 )
@@ -58,7 +70,8 @@ FIELD_ENCRYPTION_KEY = env.get_str(
     "FIELD_ENCRYPTION_KEY",
     default="",
     description="Fernet key that encrypts secret runtime settings in the database. "
-    "Needed only to save one. Saved secrets are unreadable without it.",
+    "Needed only to save one. Saved secrets are unreadable without it. The Docker "
+    "image generates one when it is empty and DATA_DIR is on a volume.",
     secret=True,
 )
 
@@ -119,7 +132,8 @@ DATABASE_URL = env.get_str(
     "DATABASE_URL",
     default="",
     description="Database connection URL: postgres://user:password@host:5432/name for "
-    "PostgreSQL, or sqlite:///db.sqlite3 for SQLite. Wins over the PG* variables.",
+    "PostgreSQL, or sqlite:///db.sqlite3 for SQLite, in DATA_DIR. Wins over the PG* "
+    "variables.",
     required_everywhere=True,
     hint=DATABASE_CHOICES,
     alternative="PGDATABASE",
@@ -145,7 +159,7 @@ PGPORT = env.get_int("PGPORT", default=5432, description="PostgreSQL port.")
 # env.check_required, which can then name every missing variable at once.
 DATABASES: dict[str, Any] = {}
 if DATABASE_URL:
-    DATABASES["default"] = database_from_url(DATABASE_URL, base_dir=BASE_DIR)
+    DATABASES["default"] = database_from_url(DATABASE_URL, base_dir=DATA_DIR)
 elif PGDATABASE:
     DATABASES["default"] = {
         "ENGINE": "django.db.backends.postgresql",
@@ -155,6 +169,22 @@ elif PGDATABASE:
         "HOST": PGHOST,
         "PORT": PGPORT,
     }
+
+# Container startup. See docs/docker.md.
+DB_WAIT_SECONDS = env.get_int(
+    "DB_WAIT_SECONDS",
+    default=60,
+    description="How long a starting container waits for PostgreSQL, in seconds.",
+)
+PORT = env.get_int(
+    "PORT",
+    default=8000,
+    description="Port that Gunicorn listens on.",
+)
+
+# Dotted paths of callables that take no arguments. Every container start runs them
+# after migrating, in this order, so running one again must change nothing.
+STARTUP_HOOKS: list[str] = []
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [

@@ -31,8 +31,8 @@ def _scheme(url: str) -> str:
 def database_from_url(url: str, *, base_dir: Path) -> dict[str, Any]:
     """Return the ``DATABASES`` entry for ``url``.
 
-    A relative SQLite path is taken from ``base_dir``, so every process opens the
-    same file whatever directory it was started in.
+    A relative SQLite path is taken from ``base_dir``, the data directory, so every
+    process opens the same file whatever directory it was started in.
 
     Raises:
         ImproperlyConfigured: If ``url`` is neither PostgreSQL nor SQLite, or names

@@ -23,5 +23,5 @@ def is_healthy(port: int) -> bool:
 
 
 if __name__ == "__main__":
-    # The same default as the start script in the Dockerfile.
+    # The same default as PORT in config/settings/base.py.
     sys.exit(0 if is_healthy(int(os.environ.get("PORT") or 8000)) else 1)

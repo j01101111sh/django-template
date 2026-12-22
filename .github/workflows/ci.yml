@@ -181,4 +181,6 @@ jobs:
           enable-cache: true
       - name: Check that requirements.txt matches uv.lock
         run: scripts/check.sh requirements
-      - run: docker build .
+      - run: docker build --tag app:ci .
+      - name: Start the image with each database and cache setup
+        run: scripts/smoke_test_image.sh app:ci

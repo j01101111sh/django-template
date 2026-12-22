@@ -33,8 +33,9 @@ database server. Know its limits first:
   can reach. Do not put it on a network drive, and do not run more than one server.
   A host that discards the container's files on deploy also discards the database.
 
-A relative path such as `sqlite:///db.sqlite3` starts at the project folder. An
-absolute path has four slashes: `sqlite:////data/db.sqlite3`.
+A relative path such as `sqlite:///db.sqlite3` starts at `DATA_DIR`: the project folder,
+or `/data` in the Docker image, where a [volume](docker.md#the-data-volume) keeps it. An
+absolute path has four slashes: `sqlite:////srv/db.sqlite3`.
 
 ## Choosing a cache
 
@@ -45,8 +46,8 @@ run, and is still shared between processes. Every cache read and write is a quer
 with SQLite each cache write also takes the single write lock.
 
 `migrate` creates the cache table when the database cache is in use. If you stop using
-Redis on a running site, run `migrate` again, which the production start script does
-on every start.
+Redis on a running site, run `migrate` again, which the Docker image does on
+every start.
 
 ## Writing code that works with both
 

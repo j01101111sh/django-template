@@ -93,7 +93,7 @@ run_step() {
     audit) check_audit ;;
     frontend) check_frontend ;;
     pytest) uv run pytest -q -n auto ;;
-    docker) docker build . ;;
+    docker) docker build --tag app:check . && scripts/smoke_test_image.sh app:check ;;
   esac
 }
 
