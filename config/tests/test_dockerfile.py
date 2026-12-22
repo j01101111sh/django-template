@@ -1,8 +1,9 @@
-"""Tests for what the Docker build has to keep in step with the project.
+"""Tests for what the Docker builds have to keep in step with the project.
 
 ``scripts/smoke_test_image.sh`` tests the built image itself.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,14 @@ def test_python_version_matches_the_project() -> None:
     version = (BASE_DIR / ".python-version").read_text(encoding="utf-8").strip()
     dockerfile = (BASE_DIR / "Dockerfile").read_text(encoding="utf-8")
     assert f"\nFROM python:{version}-slim-" in dockerfile
+
+
+@pytest.mark.parametrize("dockerfile", ["Dockerfile", ".devcontainer/Dockerfile"])
+def test_node_version_matches_the_project(dockerfile: str) -> None:
+    """Both images use the Node version that ``.nvmrc`` pins and CI uses."""
+    version = (BASE_DIR / ".nvmrc").read_text(encoding="utf-8").strip()
+    text = (BASE_DIR / dockerfile).read_text(encoding="utf-8")
+    assert set(re.findall(r"\bnode:(\d+)", text)) == {version}
 
 
 @pytest.mark.parametrize(

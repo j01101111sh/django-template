@@ -1,9 +1,10 @@
 FROM ghcr.io/astral-sh/uv:python3.14-trixie
 
-# postgresql-client provides psql, which `manage.py dbshell` runs.
+# postgresql-client provides psql, which `manage.py dbshell` runs. Node needs libatomic1.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gettext \
     git \
+    libatomic1 \
     locales \
     postgresql-client \
     sudo \
@@ -13,8 +14,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Node builds the front end. Keep the major version the same as .nvmrc.
-COPY --from=node:24-trixie-slim /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:24-trixie-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --from=node:26-trixie-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:26-trixie-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
