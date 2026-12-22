@@ -8,7 +8,7 @@
 FROM ghcr.io/astral-sh/uv:0.11.32 AS uv
 
 # Keep the version in step with .python-version.
-FROM python:3.14-slim-trixie AS base
+FROM python:3.15-slim-trixie AS base
 
 
 # --- frontend: scripts and styles in static/dist ------------------------------
