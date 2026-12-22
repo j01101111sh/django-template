@@ -9,6 +9,7 @@ What changed for people who run or build on this project. The format follows
 
 ### Added
 
+- In-app notifications, with an unread count in the header and a switch for each kind.
 - The first administrator from environment variables or a one-time setup link, invite links,
   and a limit on open sign-up.
 - Docker images for amd64 and arm64 in the GitHub Container Registry, and the version and

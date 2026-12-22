@@ -65,9 +65,9 @@ off:
 
 - its pages return 404, for staff too;
 - its links are hidden;
-- its data is kept, and still appears in the admin.
+- its data is kept, and still appears in the admin if it did before.
 
-`FEATURE_ANNOUNCEMENTS` is the one in the template. To add another:
+The template has `FEATURE_ANNOUNCEMENTS` and `FEATURE_NOTIFICATIONS`. To add another:
 
 1. Add the `FEATURE_*` setting, as above.
 2. Add a `Feature` to `core/services/features.py` with the names of its URLs.

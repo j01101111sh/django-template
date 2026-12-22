@@ -69,6 +69,14 @@ RUNTIME_SETTINGS: dict[str, RuntimeSetting] = {
             "return 404 and their links are hidden. Saved posts are kept.",
         ),
         RuntimeSetting(
+            key="FEATURE_NOTIFICATIONS",
+            kind="bool",
+            default=True,
+            description="Whether people get in-app notifications. When off, none are "
+            "created, their pages return 404 and the bell is hidden. Existing ones are "
+            "kept.",
+        ),
+        RuntimeSetting(
             key="REGISTRATION_MODE",
             kind="str",
             default=RegistrationMode.INVITE_ONLY.value,

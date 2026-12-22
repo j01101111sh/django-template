@@ -6,10 +6,12 @@ from django.contrib import messages
 from django.contrib.auth.views import (
     PasswordResetConfirmView as DjangoPasswordResetConfirmView,
 )
+from django.db import transaction
 from django.http import HttpResponse
 from django.urls import reverse_lazy
 
 from accounts.models import AccountEventKind
+from accounts.services.account_notices import tell_password_changed
 from accounts.services.audit_log import record_event
 from accounts.services.login_throttle import clear_failures
 
@@ -23,13 +25,15 @@ class PasswordResetConfirmView(DjangoPasswordResetConfirmView):
     @override
     def form_valid(self, form: Any) -> HttpResponse:
         """Save the password, and end a lockout that the old one caused."""
-        response = super().form_valid(form)
+        with transaction.atomic():
+            response = super().form_valid(form)
+            record_event(
+                AccountEventKind.PASSWORD_RESET,
+                user_id=self.user.pk,
+                request=self.request,
+            )
+            tell_password_changed(form.user)
         clear_failures(self.user.get_username())
-        record_event(
-            AccountEventKind.PASSWORD_RESET,
-            user_id=self.user.pk,
-            request=self.request,
-        )
         messages.success(
             self.request,
             "Your password has been changed. Log in with it.",

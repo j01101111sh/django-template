@@ -7,10 +7,12 @@ from django.contrib.auth.signals import (
     user_logged_out,
     user_login_failed,
 )
+from django.db import transaction
 from django.dispatch import receiver
 from django.http import HttpRequest
 
 from accounts.models import AccountEventKind, User
+from accounts.services.account_notices import tell_staff_of_lockout
 from accounts.services.audit_log import record_event
 from accounts.services.client_ip import client_ip
 from accounts.services.login_throttle import (
@@ -64,4 +66,6 @@ def record_failed_sign_in(
     )
     record_event(AccountEventKind.SIGN_IN_FAILED, user_id=user_id, request=request)
     if record_failure(username=username, ip=ip):
-        record_event(AccountEventKind.LOCKED_OUT, user_id=user_id, request=request)
+        with transaction.atomic():
+            record_event(AccountEventKind.LOCKED_OUT, user_id=user_id, request=request)
+            tell_staff_of_lockout()

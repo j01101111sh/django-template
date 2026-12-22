@@ -199,6 +199,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "core",
     "accounts",
+    "notifications",
     "blog",
 ]
 
@@ -236,6 +237,7 @@ TEMPLATES: list[dict[str, Any]] = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.layout.layout",
+                "notifications.context_processors.unread.unread_notifications",
             ],
         },
     },
@@ -353,6 +355,20 @@ SIGNUP_WINDOW_SECONDS = env.get_int(
     "SIGNUP_WINDOW_SECONDS",
     default=3600,
     description="Length of that window, in seconds.",
+)
+
+# Notifications. See docs/notifications.md.
+NOTIFICATION_MAX_AGE_DAYS = env.get_int(
+    "NOTIFICATION_MAX_AGE_DAYS",
+    default=90,
+    description="Days to keep a notification, read or not. Older ones are deleted when "
+    "the same person gets a new one. 0 keeps them.",
+)
+NOTIFICATION_MAX_PER_USER = env.get_int(
+    "NOTIFICATION_MAX_PER_USER",
+    default=200,
+    description="Notifications to keep for each person. A new one replaces the oldest. "
+    "0 sets no limit.",
 )
 
 # How long a password reset link works, in seconds.

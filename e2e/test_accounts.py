@@ -1,26 +1,15 @@
 """Signing up with an invite, in and out."""
 
-import pytest
 from playwright.sync_api import Page, expect
 
 from e2e.conftest import Account
 from e2e.support.checks import check_page
 from e2e.support.pages import (
-    create_invite,
     open_account_menu,
     sign_in,
-    sign_in_to_admin,
+    sign_up,
     visit,
 )
-
-
-@pytest.fixture
-def invite(page: Page, admin: Account, new_account: Account) -> str:
-    """Return the path of a new invite link, and leave the browser signed out."""
-    sign_in_to_admin(page, admin.username, admin.password)
-    path = create_invite(page, note=new_account.username)
-    page.context.clear_cookies()
-    return path
 
 
 def test_sign_up_then_sign_in_and_out(
@@ -30,14 +19,7 @@ def test_sign_up_then_sign_in_and_out(
 ) -> None:
     """An invited visitor creates an account, uses it, and leaves."""
     visit(page, "/")
-    visit(page, invite)
-    page.get_by_label("Username").fill(new_account.username)
-    page.get_by_label("Email").fill(f"{new_account.username}@example.com")
-    page.get_by_label("Password", exact=True).fill(new_account.password)
-    page.get_by_label("Password confirmation").fill(new_account.password)
-    page.get_by_role("button", name="Create Account").click()
-    expect(page).to_have_url("/users/login/")
-
+    sign_up(page, invite, new_account.username, new_account.password)
     sign_in(page, new_account.username, new_account.password)
     open_account_menu(page, new_account.username)
     check_page(page)

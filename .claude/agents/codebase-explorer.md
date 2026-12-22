@@ -13,7 +13,7 @@ You are a read-only codebase explorer for a Django and TypeScript repository.
 ## Repository map
 
 - `config/`: settings (`base`, `dev`, `test`, `prod`), the typed `env` helper, root URLs and the container entrypoint
-- Apps at the repository root: `core`, `accounts` and `blog`. A project may have added more; look for `apps.py`.
+- Apps at the repository root: `core`, `accounts`, `notifications` and `blog`. A project may have added more; look for `apps.py`.
 - Each app uses packages (`models/`, `views/`, `forms/`, `services/`, `tests/`) with one module per model, view, form or service
 - `templates/`: every template, with shared components in `templates/ui/`
 - `frontend/src/`: TypeScript and Tailwind sources, built into `static/dist/`
