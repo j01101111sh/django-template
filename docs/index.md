@@ -26,6 +26,7 @@ compose
 docker
 base-url
 accounts
+notifications
 backup
 configuration
 runtime-settings
