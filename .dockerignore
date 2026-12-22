@@ -1,0 +1,41 @@
+# Keep the build context small, and free of secrets and local state.
+#
+# .devcontainer is not listed: its own image is built from this context too.
+
+# Version control and editor state
+.git
+.github
+.idea
+.vscode
+
+# Secrets and local data
+.env
+.env.*
+!.env.example
+.devpass
+*.sqlite3
+*.sqlite3-*
+/secret_key
+/field_encryption_key
+
+# Python environments, caches and reports
+.venv
+venv
+env
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.coverage
+.coverage.*
+coverage.xml
+htmlcov
+
+# Build output, made again inside the image
+node_modules
+staticfiles
+
+# Docker files themselves
+Dockerfile
+.dockerignore
+compose*.yaml

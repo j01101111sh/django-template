@@ -3,6 +3,8 @@
 import os
 import subprocess  # nosec B404  # runs settings in a clean process
 import sys
+import tempfile
+from pathlib import Path
 
 from django.conf import settings
 from django.test import SimpleTestCase
@@ -81,6 +83,32 @@ class SettingsTests(SimpleTestCase):
         )
         assert result.returncode == 0, result.stderr
         assert "'HOST': 'db'" in result.stdout
+
+    def test_data_dir_holds_the_sqlite_file_and_saved_keys(self) -> None:
+        """A relative SQLite path and missing keys both come from ``DATA_DIR``."""
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "secret_key").write_text("saved-key\n", encoding="ascii")
+            result = run_with_env(
+                "from config.settings import prod as s; "
+                "print(s.SECRET_KEY, s.DATABASES['default']['NAME'])",
+                ALLOWED_HOSTS="example.com",
+                DATABASE_URL="sqlite:///db.sqlite3",
+                DATA_DIR=folder,
+            )
+            assert result.returncode == 0, result.stderr
+            assert result.stdout.split() == ["saved-key", f"{folder}/db.sqlite3"]
+
+    def test_gunicorn_listens_on_the_port_variable(self) -> None:
+        """Hosts such as Railway choose the port through ``PORT``."""
+        for values, port in (({}, "8000"), ({"PORT": "9001"}, "9001")):
+            with self.subTest(port=port):
+                result = run_with_env(
+                    "from config.gunicorn import bind; print(bind)",
+                    **PROD_ENV,
+                    **values,
+                )
+                assert result.returncode == 0, result.stderr
+                assert result.stdout.strip().rpartition(":")[2] == port
 
     def test_entry_points_choose_their_settings(self) -> None:
         """WSGI and ASGI run production settings; ``manage.py`` runs development."""

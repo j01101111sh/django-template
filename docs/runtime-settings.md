@@ -48,7 +48,8 @@ encrypts it.
 Mark a setting `secret=True` to encrypt it in the database and keep it out of the admin
 pages and the logs. No setting in the template is secret yet.
 
-Saving one needs `FIELD_ENCRYPTION_KEY`. Generate it once and back it up:
+Saving one needs `FIELD_ENCRYPTION_KEY`. The Docker image generates it when `/data` is
+[a volume](docker.md#secret-keys). Anywhere else, generate it once and back it up:
 
 ```sh
 uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"

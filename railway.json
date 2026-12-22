@@ -7,7 +7,7 @@
   "deploy": {
     "runtime": "V2",
     "numReplicas": 1,
-    "startCommand": "./paracord_runner.sh",
+    "startCommand": "python -m config.entrypoint web",
     "sleepApplication": true,
     "useLegacyStacker": false,
     "multiRegionConfig": {

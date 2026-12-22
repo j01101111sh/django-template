@@ -87,7 +87,7 @@ run_step() {
     deploy) check_deploy ;;
     audit) check_audit ;;
     pytest) uv run pytest -q -n auto ;;
-    docker) docker build . ;;
+    docker) docker build --tag app:check . && scripts/smoke_test_image.sh app:check ;;
   esac
 }
 

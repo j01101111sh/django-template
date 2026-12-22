@@ -1,62 +1,71 @@
-FROM python:3.14-slim-trixie
+# syntax=docker/dockerfile:1
 
-# Create a virtual environment
-RUN python -m venv /opt/venv
+# See docs/docker.md. Stages: `python` installs the locked dependencies into a
+# virtualenv, and `runtime` copies only that result, so uv and its cache never reach
+# the final image.
 
-# Set the virtual environment as the current location
-ENV PATH=/opt/venv/bin:$PATH
+# Image tags are written out, not passed as build arguments, so Dependabot updates them.
+FROM ghcr.io/astral-sh/uv:0.11.32 AS uv
 
-# Upgrade pip
-RUN pip install --upgrade pip
+# Keep the version in step with .python-version.
+FROM python:3.14-slim-trixie AS base
 
-# Set Python-related environment variables
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
 
-# manage.py defaults to the development settings, so choose production here
-ENV DJANGO_SETTINGS_MODULE config.settings.prod
+# --- python: locked runtime dependencies in /opt/venv ------------------------
+FROM base AS python
 
-# Install os dependencies for our mini vm
-RUN apt-get update && apt-get install -y \
-    # for postgres
-    libpq-dev \
-    # other
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
+COPY --from=uv /uv /usr/local/bin/uv
 
-# Create the mini vm's code directory
-RUN mkdir -p /code
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_PROJECT_ENVIRONMENT=/opt/venv
 
-# Set the working directory to that same code directory
+WORKDIR /src
+
+# --locked installs exactly what uv.lock pins, and fails if it is out of date.
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    uv sync --locked --no-dev --group prod --no-install-project
+
+
+# --- runtime: the image that ships -------------------------------------------
+FROM base AS runtime
+
+# manage.py defaults to the development settings, so production is chosen here.
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:${PATH}" \
+    DJANGO_SETTINGS_MODULE=config.settings.prod \
+    DATA_DIR=/data
+
+# An unprivileged user with no login shell. The fixed ids keep volumes readable
+# from one image to the next.
+RUN groupadd --system --gid 10001 app \
+    && useradd --system --uid 10001 --gid app --no-create-home \
+       --home-dir /code --shell /usr/sbin/nologin app
+
 WORKDIR /code
 
-# Copy the requirements file into the container
-COPY requirements.txt /tmp/requirements.txt
+COPY --from=python /opt/venv /opt/venv
+# Owned by root, so the running app cannot change its own code.
+COPY . .
 
-# copy the project code into the container's working directory
-COPY . /code
+# The production settings refuse to load without their required variables, so this
+# one command gets placeholders. It connects to no database.
+RUN SECRET_KEY=collectstatic-only \
+    ALLOWED_HOSTS=localhost \
+    DATABASE_URL=sqlite://:memory: \
+    python manage.py collectstatic --noinput
 
-# Install the Python project requirements
-RUN pip install -r /tmp/requirements.txt
+# Generated secret keys and a SQLite database live here. Mount a volume on it; a new
+# named volume starts out owned by `app`.
+RUN mkdir -m 0700 /data && chown app:app /data
 
-# create a bash script to run the Django project
-# this script will execute at runtime when
-# the container starts and the database is available
-RUN printf "#!/bin/bash\n" > ./paracord_runner.sh && \
-    printf "RUN_PORT=\"\${PORT:-8000}\"\n\n" >> ./paracord_runner.sh && \
-    printf "python manage.py migrate --no-input\n" >> ./paracord_runner.sh && \
-    printf "python manage.py collectstatic --noinput\n" >> ./paracord_runner.sh && \
-    printf "gunicorn config.wsgi:application --config python:config.gunicorn --bind \"[::]:\$RUN_PORT\"\n" >> ./paracord_runner.sh
+USER app
 
-# make the bash script executable
-RUN chmod +x paracord_runner.sh
+EXPOSE 8000
 
-# Clean up apt cache to reduce image size
-RUN apt-get remove --purge -y \
-    && apt-get autoremove -y \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-# Run the Django project via the runtime script
-# when the container starts
-CMD ./paracord_runner.sh
+ENTRYPOINT ["python", "-m", "config.entrypoint"]
+CMD ["web"]

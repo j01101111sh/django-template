@@ -18,8 +18,10 @@ Change one and restart.
 | `ADMIN_URL` | str | `admin/` | no | Reserved for the admin's URL path. Not used yet: the admin is always served at admin/. |
 | `ALLOWED_HOSTS` | list | empty | in production | Comma-separated host names the site is served from. |
 | `CSRF_TRUSTED_ORIGINS` | list | empty | no | Comma-separated origins, with scheme, trusted for unsafe requests such as form posts. |
-| `DATABASE_URL` | str | empty | yes, unless `PGDATABASE` is set | Database connection URL: postgres://user:password@host:5432/name for PostgreSQL, or sqlite:///db.sqlite3 for SQLite. Wins over the PG* variables. |
-| `FIELD_ENCRYPTION_KEY` | str | empty | no | Fernet key that encrypts secret runtime settings in the database. Needed only to save one. Saved secrets are unreadable without it. |
+| `DATABASE_URL` | str | empty | yes, unless `PGDATABASE` is set | Database connection URL: postgres://user:password@host:5432/name for PostgreSQL, or sqlite:///db.sqlite3 for SQLite, in DATA_DIR. Wins over the PG* variables. |
+| `DATA_DIR` | str | empty | no | Directory for generated secret keys and a SQLite database. When empty, the project folder. The Docker image sets it to /data. |
+| `DB_WAIT_SECONDS` | int | `60` | no | How long a starting container waits for PostgreSQL, in seconds. |
+| `FIELD_ENCRYPTION_KEY` | str | empty | no | Fernet key that encrypts secret runtime settings in the database. Needed only to save one. Saved secrets are unreadable without it. The Docker image generates one when it is empty and DATA_DIR is on a volume. |
 | `LOG_FORMAT` | str | empty | no | text or json. When empty: json in production, text elsewhere. |
 | `LOG_LEVEL` | str | `INFO` | no | Lowest level to log: DEBUG, INFO, WARNING, ERROR or CRITICAL. |
 | `LOG_LEVELS` | list | empty | no | Comma-separated levels for single loggers, such as blog=DEBUG,django.request=ERROR. They win over LOG_LEVEL. |
@@ -28,8 +30,9 @@ Change one and restart.
 | `PGPASSWORD` | str | empty | no | PostgreSQL password. |
 | `PGPORT` | int | `5432` | no | PostgreSQL port. |
 | `PGUSER` | str | empty | no | PostgreSQL user. |
+| `PORT` | int | `8000` | no | Port that Gunicorn listens on. |
 | `REDIS_URL` | str | empty | no | Redis connection URL for the cache, such as redis://host:6379/0. When empty, the cache is a database table. |
-| `SECRET_KEY` | str | *(secret)* | in production | Django secret key used for signing. Changing it logs everyone out. |
+| `SECRET_KEY` | str | *(secret)* | in production | Django secret key used for signing. Changing it logs everyone out. The Docker image generates one when it is empty. |
 | `SENTRY_DSN` | str | empty | no | Sentry project DSN. When empty, no errors are reported. |
 | `SLOW_REQUEST_MS` | int | `2000` | no | Requests that take at least this many milliseconds log a summary line. 0 logs every request. |
 
