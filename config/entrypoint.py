@@ -35,6 +35,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # What each role runs, after this Python interpreter. Add new roles here.
 ROLES: dict[str, tuple[str, ...]] = {
     "web": ("-m", "gunicorn", "--config", "python:config.gunicorn", "config.wsgi"),
+    # Django's development server, for compose.dev.yaml. Never use it in production.
+    "runserver": ("manage.py", "runserver", "0.0.0.0:8000"),
 }
 
 EXIT_DATABASE_UNAVAILABLE = 1

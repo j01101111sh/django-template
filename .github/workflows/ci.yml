@@ -179,3 +179,7 @@ jobs:
       - run: docker build --tag app:ci .
       - name: Start the image with each database and cache setup
         run: scripts/smoke_test_image.sh app:ci
+      - name: Start each Compose stack
+        run: scripts/smoke_test_compose.sh
+      - name: Back up and restore PostgreSQL
+        run: scripts/check_backup.sh

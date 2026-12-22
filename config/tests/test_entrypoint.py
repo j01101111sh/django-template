@@ -71,6 +71,12 @@ def test_web_role_runs_gunicorn() -> None:
     assert role_command("web", ["--workers", "3"]) == [*WEB, "--workers", "3"]
 
 
+def test_runserver_role_listens_outside_the_container() -> None:
+    """``runserver`` accepts connections from the published port, not only localhost."""
+    command = role_command("runserver", [])
+    assert command == [sys.executable, "manage.py", "runserver", "0.0.0.0:8000"]
+
+
 def test_options_after_the_role_belong_to_it() -> None:
     """The entrypoint does not read options meant for the role."""
     assert parse_args(["web", "--workers", "3"]) == ("web", ["--workers", "3"])

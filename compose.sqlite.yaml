@@ -1,0 +1,17 @@
+# SQLite instead of PostgreSQL. Add this file after the others:
+#
+#   COMPOSE_FILE=compose.yaml:compose.sqlite.yaml
+#
+# The database is a file on the app-data volume. See docs/compose.md.
+
+services:
+  web:
+    environment:
+      DATABASE_URL: sqlite:///db.sqlite3
+    depends_on:
+      postgres: !reset null
+
+  postgres: !reset null
+
+  # Uses pg_dump. docs/backup.md shows how to back up SQLite.
+  backup: !reset null

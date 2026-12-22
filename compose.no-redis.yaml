@@ -1,0 +1,14 @@
+# No Redis: the cache is a database table. Add this file after the others:
+#
+#   COMPOSE_FILE=compose.yaml:compose.no-redis.yaml
+#
+# See docs/compose.md.
+
+services:
+  web:
+    environment:
+      REDIS_URL: ""
+    depends_on:
+      redis: !reset null
+
+  redis: !reset null
