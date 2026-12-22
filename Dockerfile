@@ -79,6 +79,12 @@ RUN mkdir -m 0700 /data && chown app:app /data
 
 USER app
 
+# Shown in the footer and the admin. Last, because they change with every commit.
+ARG APP_VERSION=dev
+ARG APP_COMMIT=
+ENV APP_VERSION=${APP_VERSION} \
+    APP_COMMIT=${APP_COMMIT}
+
 EXPOSE 8000
 
 # Is the web process up? The start period covers the wait for the database and the

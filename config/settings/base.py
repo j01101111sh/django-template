@@ -168,6 +168,27 @@ FIELD_ENCRYPTION_KEY = env.get_str(
     secret=True,
 )
 
+# What is running, for the footer and the admin. See docs/releasing.md.
+APP_VERSION = env.get_str(
+    "APP_VERSION",
+    default="dev",
+    description="Version of the running image, such as 1.2.3 or edge. The image build "
+    "sets it; do not set it yourself.",
+)
+APP_COMMIT = env.get_str(
+    "APP_COMMIT",
+    default="",
+    description="Git commit of the running image. The image build sets it; do not set "
+    "it yourself.",
+)
+RAILWAY_GIT_COMMIT_SHA = env.get_str(
+    "RAILWAY_GIT_COMMIT_SHA",
+    default="",
+    description="Git commit that Railway deployed. Railway sets it, and it is used when "
+    "APP_COMMIT is empty.",
+)
+APP_COMMIT = APP_COMMIT or RAILWAY_GIT_COMMIT_SHA
+
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",

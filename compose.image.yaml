@@ -1,0 +1,12 @@
+# A published image instead of one built here. Add this file after compose.yaml, and
+# name the image:
+#
+#   COMPOSE_FILE=compose.yaml:compose.image.yaml
+#   APP_IMAGE=ghcr.io/OWNER/REPOSITORY:1.2.3
+#
+# See docs/compose.md.
+
+services:
+  web:
+    image: ${APP_IMAGE:?set APP_IMAGE to a published image, see docs/compose.md}
+    build: !reset null

@@ -10,6 +10,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 # Port 0 lets Docker choose free ones, so a running stack is not in the way.
 export HTTP_PORT=0 DEV_POSTGRES_PORT=0 DEV_REDIS_PORT=0
+# The image that `compose build` makes below stands in for a published one.
+export APP_IMAGE="compose-smoke-$$-web"
 files=()
 
 compose() {
@@ -48,6 +50,7 @@ expect_stack() {
 files=(compose.yaml)
 compose build
 expect_stack "postgres redis web" compose.yaml
+expect_stack "postgres redis web" compose.yaml compose.image.yaml
 expect_stack "redis web" compose.yaml compose.sqlite.yaml
 expect_stack "postgres web" compose.yaml compose.no-redis.yaml
 expect_stack "web" compose.yaml compose.sqlite.yaml compose.no-redis.yaml

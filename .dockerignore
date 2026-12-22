@@ -2,7 +2,8 @@
 #
 # .devcontainer is not listed: its own image is built from this context too.
 
-# Version control and editor state
+# Version control, editor and assistant state
+.claude
 .git
 .github
 .idea

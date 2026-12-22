@@ -2,7 +2,8 @@
 
 `compose.yaml` runs the app on one server with PostgreSQL and Redis. Small override
 files change that stack: one for [development](#development), and one each to
-[leave out PostgreSQL or Redis](#without-postgresql-or-redis). It needs Docker Compose
+[leave out PostgreSQL or Redis](#without-postgresql-or-redis) or to
+[run a published image](#run-a-published-image). It needs Docker Compose
 2.24.4 or newer.
 
 ## Start it
@@ -45,7 +46,7 @@ sets itself, so a `.env` made for local development does no harm here.
 
 | Service | Image | Health check |
 | --- | --- | --- |
-| `web` | built from `Dockerfile` | [`/healthz`](health.md) |
+| `web` | built from `Dockerfile`, or a [published image](#run-a-published-image) | [`/healthz`](health.md) |
 | `postgres` | `postgres:18` | `pg_isready` |
 | `redis` | `redis:8` | `redis-cli ping` |
 | `backup` | `postgres:18` | none; runs only with the [`backup` profile](backup.md) |
@@ -61,6 +62,7 @@ These variables are read by Compose, not by the app:
 | `POSTGRES_PASSWORD` | `postgres` | the database password |
 | `BACKUP_KEEP`, `BACKUP_INTERVAL`, `BACKUP_PATH` | see [backup.md](backup.md) | settings of the `backup` profile |
 | `DEV_POSTGRES_PORT`, `DEV_REDIS_PORT` | `5432`, `6379` | ports on this machine in the development stack |
+| `APP_IMAGE` | none | the image to run, with [`compose.image.yaml`](#run-a-published-image) |
 | `COMPOSE_FILE` | `compose.yaml` | the files to use, separated by colons |
 
 ## Volumes
@@ -95,14 +97,24 @@ existing site from one database to the other does not move its data.
 A project that has settled on one setup can edit `compose.yaml` instead, and delete the
 override files.
 
-## Update
+## Run a published image
+
+`compose.image.yaml` runs an image from the registry instead of building one, so the
+server needs no build time. Put both lines in `.env`:
 
 ```sh
-git pull
-docker compose up -d --build
+COMPOSE_FILE=compose.yaml:compose.image.yaml
+APP_IMAGE=ghcr.io/OWNER/REPOSITORY:1.2.3
 ```
 
-[Back up](backup.md) first. The new container migrates the database when it starts.
+The server still needs the Compose files and `scripts/backup.sh`, so keep a checkout
+there. The files for leaving out PostgreSQL or Redis can follow in `COMPOSE_FILE`.
+[releasing.md](releasing.md#tags) lists the tags. For a private image, log in once with
+`docker login ghcr.io`.
+
+## Update
+
+Follow [UPGRADING.md](../UPGRADING.md).
 
 ## Development
 
