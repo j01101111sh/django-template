@@ -13,8 +13,9 @@ from sentry_sdk.transport import Transport
 from config.error_reporting import start_error_reporting
 
 DSN = "https://public@sentry.example/1"
-# Up here, because an event quotes the source lines around the error.
-SECRET = "hunter" + "2"
+# Made-up values that must not be reported. They are up here, because an event quotes
+# the source lines around the error.
+MARKER = "hunter" + "2"
 EMAIL = "someone@example.com"
 API_KEY = 12345
 
@@ -69,9 +70,9 @@ def test_reports_are_scrubbed() -> None:
     local_value = "local-" + "only"
     sentry_sdk.set_user({"email": EMAIL})
     sentry_sdk.set_extra("api_key", API_KEY)
-    logging.getLogger("app").warning("password=%s", SECRET)
+    logging.getLogger("app").warning("password=%s", MARKER)
     try:
-        raise ValueError(f"token={SECRET} {len(local_value)}")
+        raise ValueError(f"token={MARKER} {len(local_value)}")
     except ValueError:
         sentry_sdk.capture_exception()
 
@@ -79,7 +80,7 @@ def test_reports_are_scrubbed() -> None:
     text = json.dumps(event)
     assert "ValueError" in text
     assert event["environment"] == "test"
-    assert SECRET not in text
+    assert MARKER not in text
     assert EMAIL not in text
     assert local_value not in text
     assert str(API_KEY) not in text
