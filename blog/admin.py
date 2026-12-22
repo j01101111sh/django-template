@@ -4,13 +4,11 @@ from collections.abc import Sequence
 from typing import Any, ClassVar, override
 
 from django.contrib import admin
-from django.contrib.auth import get_user_model
 from django.db import models
 from django.http import HttpRequest
 
 from blog.models import Post
-
-User = get_user_model()
+from blog.services.authors import eligible_authors
 
 
 @admin.register(Post)
@@ -35,5 +33,5 @@ class PostAdmin(admin.ModelAdmin):  # ty: ignore[missing-type-argument]  # not s
         Specifically restricts the 'author' field to only show staff members.
         """
         if db_field.name == "author":
-            kwargs["queryset"] = User.objects.filter(is_staff=True)
+            kwargs["queryset"] = eligible_authors()
         return super().formfield_for_foreignkey(db_field, request, **kwargs)

@@ -43,6 +43,13 @@ CSRF_TRUSTED_ORIGINS = env.get_list(
     "such as form posts.",
 )
 
+# The product's display name lives here only; no code or module names it.
+SITE_NAME = env.get_str(
+    "SITE_NAME",
+    default="Django Template",
+    description="Display name shown in page titles, the navigation bar and the footer.",
+)
+
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -53,8 +60,8 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "crispy_forms",
     "crispy_bootstrap5",
-    "projname",
-    "users",
+    "core",
+    "accounts",
     "blog",
 ]
 
@@ -83,6 +90,7 @@ TEMPLATES: list[dict[str, Any]] = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.layout.layout",
             ],
         },
     },
@@ -174,7 +182,7 @@ STATICFILES_DIRS = [
 ]
 
 # Custom User Model
-AUTH_USER_MODEL = "users.CustomUser"
+AUTH_USER_MODEL = "accounts.User"
 
 # Login and Logout Redirect URLs
 LOGIN_URL = "login"  # Points to the named URL pattern 'login'
@@ -253,7 +261,12 @@ LOGGING: dict[str, Any] = {
             "level": "INFO",
             "propagate": False,
         },
-        "users": {
+        "core": {
+            "handlers": ["file"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "accounts": {
             "handlers": ["file"],
             "level": "INFO",
             "propagate": False,

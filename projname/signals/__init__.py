@@ -1,1 +1,0 @@
-"""Signal receivers for ``projname``."""

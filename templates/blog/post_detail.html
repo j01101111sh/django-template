@@ -3,7 +3,7 @@
 {% load markdown_extras %}
 
 {% block title %}
-    {{ post.title }} | [PROJECT NAME]
+    {{ post.title }} | {{ site_name }}
 {% endblock title %}
 {% block content %}
     <div class="container py-4">
@@ -25,7 +25,7 @@
                     {% endif %}
                     <p class="blog-post-meta text-muted border-bottom pb-3 mb-4">
                         Posted on {{ post.created_at|date:"F j, Y" }} by <strong><a href="{{ post.author.get_absolute_url }}">{{ post.author.username }}</a></strong>
-                        {% if user.is_staff %}
+                        {% if can_edit_post %}
                             | <a href="{% url 'admin:blog_post_change' post.pk %}">Edit</a>
                         {% endif %}
                     </p>
