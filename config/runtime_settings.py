@@ -5,11 +5,20 @@ This module only says what they are, so the settings modules can import it.
 """
 
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Literal
 
 from config.env import Env, parse_bool, parse_int
 
 type SettingValue = str | int | bool
+
+
+class RegistrationMode(StrEnum):
+    """Who can create an account. The values of ``REGISTRATION_MODE``."""
+
+    INVITE_ONLY = "invite_only"
+    OPEN = "open"
+    DISABLED = "disabled"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -58,6 +67,14 @@ RUNTIME_SETTINGS: dict[str, RuntimeSetting] = {
             default=True,
             description="Whether announcements are available. When off, their pages "
             "return 404 and their links are hidden. Saved posts are kept.",
+        ),
+        RuntimeSetting(
+            key="REGISTRATION_MODE",
+            kind="str",
+            default=RegistrationMode.INVITE_ONLY.value,
+            description="Who can create an account: invite_only (people with an "
+            "invite link), open (anyone) or disabled (nobody).",
+            choices=tuple(mode.value for mode in RegistrationMode),
         ),
     )
 }

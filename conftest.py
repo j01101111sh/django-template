@@ -10,7 +10,7 @@ import time_machine
 from django.core.cache import caches
 from pytest_django import Settings
 
-from config.runtime_settings import RUNTIME_SETTINGS
+from config.runtime_settings import RUNTIME_SETTINGS, RegistrationMode
 from core.tests.support.clock import DEFAULT_FROZEN_AT, frozen_clock
 
 pytest_plugins = ["core.tests.support.coverage_gate", "core.tests.support.network"]
@@ -42,6 +42,12 @@ def unset_runtime_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Start each test on the defaults, whatever the developer's ``.env`` sets."""
     for key in RUNTIME_SETTINGS:
         monkeypatch.delenv(key, raising=False)
+
+
+@pytest.fixture
+def open_registration(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Let anyone sign up. By default people need an invite."""
+    monkeypatch.setenv("REGISTRATION_MODE", RegistrationMode.OPEN.value)
 
 
 @pytest.fixture

@@ -279,7 +279,7 @@ PORT = env.get_int(
 
 # Dotted paths of callables that take no arguments. Every container start runs them
 # after migrating, in this order, so running one again must change nothing.
-STARTUP_HOOKS: list[str] = []
+STARTUP_HOOKS = ["accounts.services.first_admin.ensure_first_admin"]
 
 # Signing in. See docs/accounts.md.
 AUTHENTICATION_BACKENDS = ["accounts.backends.ThrottledModelBackend"]
@@ -307,6 +307,33 @@ CLIENT_IP_HEADER = env.get_parsed(
     description="Header in which the proxy passes on the visitor's IP address, such as "
     "X-Forwarded-For or X-Real-IP. An https site without it has no limit per address.",
 )
+
+# Creating accounts. See docs/accounts.md.
+ADMIN_USERNAME = env.get_str(
+    "ADMIN_USERNAME",
+    default="",
+    description="Username of the administrator that a starting container creates if "
+    "the site has none. Used with ADMIN_PASSWORD.",
+)
+ADMIN_PASSWORD = env.get_str(
+    "ADMIN_PASSWORD",
+    default="",
+    description="Password of that administrator. Remove it after the first start.",
+    secret=True,
+)
+SIGNUP_MAX_PER_IP = env.get_int(
+    "SIGNUP_MAX_PER_IP",
+    default=5,
+    description="Accounts that one IP address can create in each window while "
+    "REGISTRATION_MODE is open. If addresses are unknown, all visitors share the "
+    "limit.",
+)
+SIGNUP_WINDOW_SECONDS = env.get_int(
+    "SIGNUP_WINDOW_SECONDS",
+    default=3600,
+    description="Length of that window, in seconds.",
+)
+
 # How long a password reset link works, in seconds.
 PASSWORD_RESET_TIMEOUT = 24 * 60 * 60
 

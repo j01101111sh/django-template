@@ -4,12 +4,14 @@ from django.urls import path
 
 from accounts.views import (
     AccountDeleteView,
+    InviteView,
     LoginView,
     LogoutView,
     PasswordChangeView,
     PasswordResetConfirmView,
     PasswordResetDoneView,
     PasswordResetView,
+    SetupView,
     SignUpView,
     UserDetailView,
     UserUpdateView,
@@ -26,7 +28,10 @@ urlpatterns = [
         PasswordResetDoneView.as_view(),
         name="password_reset_done",
     ),
-    # The log filter that hides reset tokens looks for /reset/<user>/<token>/.
+    # The log filter that hides tokens looks for /invite/<token>/, /setup/<token>/ and
+    # /reset/<user>/<token>/.
+    path("invite/<str:token>/", InviteView.as_view(), name="invite"),
+    path("setup/<str:token>/", SetupView.as_view(), name="setup"),
     path(
         "reset/<uidb64>/<token>/",
         PasswordResetConfirmView.as_view(),

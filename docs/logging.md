@@ -62,7 +62,8 @@ values, before the line is formatted:
   hide ordinary text.
 - Values that follow a name containing `token`, `secret`, `password`, `sessionid`,
   `api_key` or similar.
-- `Authorization` headers, passwords in URLs, and tokens in password reset links.
+- `Authorization` headers, passwords in URLs, and tokens in password reset, invite and
+  setup links.
 
 Code that loads a secret from anywhere else should call
 `core.log.redaction.register_secret(value)`.

@@ -31,8 +31,10 @@ the volume for the secret keys:
 To run a management command, use the running container:
 
 ```sh
-docker exec --interactive --tty CONTAINER python manage.py createsuperuser
+docker exec CONTAINER python manage.py create_setup_link
 ```
+
+This one prints a link for creating the [first administrator](accounts.md#the-first-administrator).
 
 To run it with PostgreSQL and Redis in one command, use [Docker Compose](compose.md).
 
@@ -66,7 +68,8 @@ for the [development stack](compose.md#development). Add other roles to `ROLES` 
 
 `STARTUP_HOOKS` in `config/settings/base.py` lists functions to call after migrating,
 such as one that adds default rows. Each is a dotted path to a function without
-arguments. They run on every start, so running one again must change nothing.
+arguments. They run on every start, so running one again must change nothing. The template
+has one, which creates the [first administrator](accounts.md#the-first-administrator).
 
 ## The data volume
 
@@ -101,7 +104,9 @@ Gunicorn uses.
 
 - Set `APP_BASE_URL` to the service's public address, such as
   `https://NAME.up.railway.app`. See [base-url.md](base-url.md).
-- Set `CLIENT_IP_HEADER=X-Real-IP`, so that failed sign-ins are limited per visitor. See
+- For a new site, set `ADMIN_USERNAME` and `ADMIN_PASSWORD`, and remove the password after
+  the first deploy.
+- Set `CLIENT_IP_HEADER=X-Real-IP`, so that failed sign-ins and new accounts are limited per visitor. See
   [accounts.md](accounts.md).
 - With Railway's PostgreSQL, set `SECRET_KEY` and `FIELD_ENCRYPTION_KEY` as variables.
   No volume is needed.

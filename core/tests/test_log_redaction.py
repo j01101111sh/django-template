@@ -42,6 +42,8 @@ def make_record(message: str, *args: object, **extra: object) -> logging.LogReco
         "postgres://me:hunter2@db:5432/name",
         "redis://:hunter2@cache:6379/0",
         "GET /users/reset/MQ/hunter2/ HTTP/1.1",
+        "GET /users/invite/hunter2/ HTTP/1.1",
+        "Not Found: /users/setup/hunter2/",
         "Cookie: sessionid=hunter2; theme=dark",
         "FIELD_ENCRYPTION_KEY=hunter2",
     ],

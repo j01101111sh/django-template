@@ -5,7 +5,9 @@ import os
 # Tests expect the defaults, whatever .env sets. The settings below read these when
 # they are imported, and a blank value wins over .env and counts as unset.
 for _name in (
+    "ADMIN_PASSWORD",
     "ADMIN_URL",
+    "ADMIN_USERNAME",
     "APP_BASE_URL",
     "CLIENT_IP_HEADER",
     "CSP_REPORT_ONLY",
@@ -19,6 +21,8 @@ for _name in (
     "SECURE_HSTS_PRELOAD",
     "SECURE_HSTS_SECONDS",
     "SECURE_SSL_REDIRECT",
+    "SIGNUP_MAX_PER_IP",
+    "SIGNUP_WINDOW_SECONDS",
 ):
     os.environ[_name] = ""
 
