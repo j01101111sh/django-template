@@ -50,7 +50,7 @@ class UserAdminTests(TestCase):
             url,
             {
                 "username": "added",
-                "usable_password": "true",
+                "usable_password": "true",  # nosec B105  # a yes or no
                 "password1": password,
                 "password2": password,
                 "email": "added@example.com",
@@ -72,7 +72,7 @@ class UserAdminTests(TestCase):
             {
                 "password1": password,
                 "password2": password,
-                "usable_password": "true",
+                "usable_password": "true",  # nosec B105  # a yes or no
             },
         )
         self.client.post(

@@ -28,7 +28,7 @@ def test_a_server_url_is_taken_apart(url: str, port: int, tls_option: str) -> No
         "host": "mail.example.com",
         "port": port,
         "username": "me@example.com",
-        "password": "p/w",
+        "password": "p/w",  # nosec B105  # made up
         tls_option: True,
         "timeout": 10,
     }
