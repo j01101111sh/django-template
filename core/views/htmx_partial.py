@@ -19,11 +19,15 @@ class HtmxPartialMixin(TemplateResponseMixin, View):
 
     partial_name: str
 
+    def wants_partial(self) -> bool:
+        """Return whether htmx asked for part of the page."""
+        return self.request.headers.get(REQUEST_TYPE_HEADER) == "partial"
+
     @override
     def get_template_names(self) -> list[str]:
         """Return the partial's name for a partial request, else the page's."""
         names = super().get_template_names()
-        if self.request.headers.get(REQUEST_TYPE_HEADER) == "partial":
+        if self.wants_partial():
             return [f"{name}#{self.partial_name}" for name in names]
         return names
 

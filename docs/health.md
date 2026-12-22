@@ -60,5 +60,7 @@ sessions and authentication. Probes therefore work with any host name, such as
 `localhost`, and do not depend on `APP_BASE_URL`. Only the exact paths count:
 `/healthz/` is an ordinary 404.
 
+Staff see the same checks on the [operations dashboard](operations-dashboard.md).
+
 To add a check, write a function in `core/services/readiness.py` that returns a
 `CheckResult`, and call it in `run_readiness_checks`.

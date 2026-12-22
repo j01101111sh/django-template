@@ -1,0 +1,12 @@
+<ul class="flex flex-col gap-2">
+    {% for check in checks %}
+        <li class="flex flex-wrap gap-x-3">
+            <span class="w-28 font-medium">{{ check.name|capfirst }}</span>
+            {% if check.ok %}
+                <span class="text-success">OK</span>
+            {% else %}
+                <span class="text-danger">Failed: {{ check.reason }}</span>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

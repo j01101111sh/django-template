@@ -18,7 +18,7 @@ def test_a_visitor_has_no_account_menu(client: Client) -> None:
 
 @pytest.mark.parametrize("is_staff", [False, True])
 def test_a_member_has_their_links_in_both_menus(client: Client, is_staff: bool) -> None:
-    """Both screen sizes offer the same links, and staff the admin as well."""
+    """Both screen sizes offer the same links, and staff two more."""
     user = UserFactory.create(is_staff=is_staff)
     client.force_login(user)
     page = client.get(reverse("splash")).content.decode()
@@ -29,5 +29,6 @@ def test_a_member_has_their_links_in_both_menus(client: Client, is_staff: bool) 
         f'<form method="post" action="{reverse("logout")}">',
     ]
     assert [page.count(link) for link in links] == [2, 2, 2, 2]
-    assert page.count(f'href="{reverse("admin:index")}"') == (2 if is_staff else 0)
+    for name in ("admin:index", "ops_dashboard"):
+        assert page.count(f'href="{reverse(name)}"') == (2 if is_staff else 0)
     assert "Sign Up" not in page
