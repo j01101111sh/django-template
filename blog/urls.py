@@ -1,3 +1,5 @@
+"""URL routes for announcements."""
+
 from django.urls import path
 
 from blog.views import PostDetailView, PostListView

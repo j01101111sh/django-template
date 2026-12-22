@@ -1,3 +1,5 @@
+"""The project's user model."""
+
 import logging
 
 from django.contrib.auth.models import AbstractUser
@@ -8,8 +10,8 @@ logger = logging.getLogger(__name__)
 
 
 class CustomUser(AbstractUser):
-    """
-    Custom user model
+    """Custom user model.
+
     Includes additional profile fields for public display.
     """
 
@@ -32,7 +34,9 @@ class CustomUser(AbstractUser):
     )
 
     def get_absolute_url(self) -> str:
+        """Return the URL of the user's profile page."""
         return reverse("user_detail", kwargs={"username": self.username})
 
     def __str__(self) -> str:
+        """Return the username."""
         return self.username
