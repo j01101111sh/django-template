@@ -7,7 +7,7 @@ requires-python = ">=3.14"
 dependencies = [
     "crispy-bootstrap5>=2026.3",
     "dj-database-url>=3.1.0",
-    "django>=6.0.4",
+    "django>=6.0.11",
     "django-crispy-forms>=2.6",
     "markdown>=3.10.1",
     "nh3>=0.3.4",
@@ -18,17 +18,17 @@ dependencies = [
 [dependency-groups]
 dev = [
     "bandit>=1.9.3",
-    "diff-cover>=10.2.0",
+    "diff-cover>=12.0.0",
     "django-coverage-plugin>=3.2.2",
-    "django-stubs[compatible-mypy]>=6.0.3",
-    "mypy>=1.20.2",
+    "django-stubs[compatible-mypy]>=6.0.9",
+    "mypy>=2.3.1",
     "pre-commit>=4.5.1",
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
     "pytest-django>=4.11.1",
     "pytest-xdist>=3.8.0",
-    "ruff>=0.15.11",
-    "types-markdown>=3.10.2.20260408",
+    "ruff>=0.17.8",
+    "types-markdown>=3.11.4.20261217",
 ]
 prod = [
     "gunicorn>=25.3.0",

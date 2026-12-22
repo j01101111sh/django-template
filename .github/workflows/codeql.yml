@@ -25,7 +25,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     # Install uv (much faster than pip)
     - name: Install uv
@@ -36,7 +36,7 @@ jobs:
 
     # Set up Python
     - name: Set up Python
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version-file: ".python-version" # Uses version from file if present
 

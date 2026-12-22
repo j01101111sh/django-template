@@ -6,7 +6,7 @@ crispy-bootstrap5==2026.3
     # via projname
 dj-database-url==3.1.2
     # via projname
-django==6.0.5
+django==6.0.11
     # via
     #   crispy-bootstrap5
     #   dj-database-url
@@ -21,14 +21,14 @@ markdown==3.10.2
     # via projname
 nh3==0.3.5
     # via projname
-packaging==26.2
+packaging==26.4
     # via gunicorn
 psycopg==3.3.4
 psycopg-binary==3.3.4 ; implementation_name != 'pypy'
     # via psycopg
 python-dotenv==1.2.2
     # via projname
-sqlparse==0.5.5
+sqlparse==0.6.1
     # via django
 tzdata==2026.2 ; sys_platform == 'win32'
     # via
