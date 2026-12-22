@@ -8,6 +8,9 @@ from django.core.management import call_command
 from accounts.services import rate_limit
 from accounts.services.rate_limit import RateLimit, ip_subject
 
+# Without Redis the cache is a database table.
+pytestmark = pytest.mark.django_db
+
 LIMIT = RateLimit(scope="test", limit=2, window_seconds=60)
 
 
@@ -40,7 +43,6 @@ def test_later_events_do_not_extend_the_window(monkeypatch: pytest.MonkeyPatch) 
     assert LIMIT.count("a") == 0
 
 
-@pytest.mark.django_db
 def test_the_window_is_fixed_on_the_database_cache_too(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
