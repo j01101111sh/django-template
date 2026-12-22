@@ -29,9 +29,11 @@ dev = [
     "pytest-cov>=7.1.0",
     "pytest-django>=4.11.1",
     "pytest-xdist>=3.8.0",
+    "pyyaml>=6.0.3",
     "ruff>=0.17.8",
     "ty>=1.5.0",
     "types-markdown>=3.11.4.20261217",
+    "types-pyyaml>=6.0.12.20261220",
 ]
 prod = [
     "gunicorn>=25.3.0",
@@ -158,7 +160,6 @@ omit = [
     "env/*",
     "venv/*",
     ".venv/*",
-    "requirements.txt",
     "config/settings/*",
     "node_modules/*",
 ]
@@ -199,7 +200,6 @@ ignore-files = [
     "env/*",
     "venv/*",
     ".venv/*",
-    "requirements.txt",
 ]
 
 [tool.ty.environment]

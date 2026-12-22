@@ -14,7 +14,7 @@ always finish.
 | `pytest (postgres)` | Django's system, migration and configuration reference checks, `collectstatic` with the production settings, then the tests, on PostgreSQL with Redis | yes |
 | `pytest (sqlite)` | the same on SQLite without Redis | yes |
 | `pre-commit` | every other pre-commit hook on all files | yes |
-| `docker` | checks that `requirements.txt` matches `uv.lock`, then builds the image and [starts it](docker.md#testing-the-image) on SQLite, and on PostgreSQL with Redis | yes |
+| `docker` | builds the image and [starts it](docker.md#testing-the-image) on SQLite, and on PostgreSQL with Redis | yes |
 | `security` | `check --deploy` on the production settings, and `pip-audit` on the runtime dependencies | no |
 
 `security` is not required because a newly published advisory would block pull
@@ -25,11 +25,29 @@ secure cookies, because the project has no settings for them yet. Any other
 warning fails the job. The list is `PENDING_DEPLOY_WARNINGS` in
 `scripts/check.sh`.
 
-Three more workflows run beside CI. `codeql.yml` reports the `Analyze (python)` and
-`CodeQL` checks, which should also be required. `dependabot-sync.yml` updates
-`requirements.txt` on Dependabot's pull requests and should not be. `devcontainer.yml`
-creates the [dev container](codespaces.md) and starts the site in it. It runs only
-when the container's files change, so it must not be required either.
+Two more workflows run beside CI. `codeql.yml` reports the `Analyze (python)` and
+`CodeQL` checks, which should also be required. `devcontainer.yml` creates the
+[dev container](codespaces.md) and starts the site in it. It runs only when the
+container's files change, so it must not be required.
+
+## Dependency updates
+
+`.github/dependabot.yml` asks Dependabot for updates once a week. Minor and patch
+updates come as one pull request per ecosystem, and each major update as its own. It
+covers the Python and npm packages, GitHub Actions, the images in both Dockerfiles and
+in the Compose files, dev container features and the pre-commit hooks. Security updates
+do not wait for the week.
+
+A new Python or Node image fails the tests on purpose, because every place that names
+the version has to change together: `.python-version` or `.nvmrc`, and both Dockerfiles.
+Replace that pull request with one that changes them all.
+
+`uv.lock` is the only list of Python versions. For a tool that needs a
+`requirements.txt`, export one instead of committing it:
+
+```sh
+uv export --no-dev --group prod --output-file requirements.txt
+```
 
 ## Required checks
 
@@ -64,7 +82,6 @@ scripts/check.sh ruff format types
 | `frontend` | `frontend`; needs Node, and installs the packages if `node_modules/` is missing |
 | `django`, `migrations`, `config-reference`, `pytest` | `pytest (postgres)` and `pytest (sqlite)` |
 | `deploy`, `audit` | `security` |
-| `requirements` | `docker` |
 | `docker` | `docker`; runs only when named |
 
 The Django and test steps use the database and cache your environment or `.env`

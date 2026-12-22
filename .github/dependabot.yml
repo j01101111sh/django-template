@@ -1,31 +1,62 @@
+# Weekly updates for everything the project pins. Minor and patch updates come as one
+# pull request per ecosystem. Major updates come alone, because someone has to read
+# their release notes. See docs/ci.md.
 version: 2
 updates:
-  - package-ecosystem: "uv"
-    directory: "/"
+  - package-ecosystem: uv
+    directory: /
     schedule:
-      interval: "daily"
+      interval: weekly
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
 
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: "daily"
+      interval: weekly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
 
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "daily"
+      interval: weekly
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]
 
-  - package-ecosystem: "docker"
-    directory: "/"
+  - package-ecosystem: docker
+    directories: [/, /.devcontainer]
     schedule:
-      interval: "daily"
+      interval: weekly
+    groups:
+      docker-minor-and-patch:
+        update-types: [minor, patch]
+        # A new Python or Node also needs .python-version or .nvmrc changed by hand,
+        # so it must not hold up the rest.
+        exclude-patterns: [python, node]
 
-  - package-ecosystem: "docker"
-    directory: "/.devcontainer"
+  - package-ecosystem: docker-compose
+    directory: /.devcontainer
     schedule:
-      interval: "daily"
+      interval: weekly
+    groups:
+      compose-minor-and-patch:
+        update-types: [minor, patch]
 
-  - package-ecosystem: "pre-commit"
-    directory: "/"
+  # Features in devcontainer.json. There are none yet. The dev container's images are
+  # covered by the two entries above.
+  - package-ecosystem: devcontainers
+    directory: /
     schedule:
-      interval: "daily"
+      interval: weekly
+
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      hooks-minor-and-patch:
+        update-types: [minor, patch]

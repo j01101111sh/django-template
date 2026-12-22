@@ -13,7 +13,7 @@ PIP_AUDIT_VERSION=2.10.1
 
 DEFAULT_STEPS=(
   lock ruff format types pre-commit django migrations config-reference
-  requirements deploy audit frontend pytest
+  deploy audit frontend pytest
 )
 ALL_STEPS=("${DEFAULT_STEPS[@]}" docker)
 
@@ -24,27 +24,11 @@ PENDING_DEPLOY_WARNINGS='security\.W(004|008|012|016)'
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
 
-export_runtime_requirements() {
-  uv export --quiet --frozen --no-dev --group prod --no-hashes \
-    --format requirements.txt "$@"
-}
-
 check_pre_commit() {
   # ruff, ruff-format and ty are separate steps. The branch hook guards
   # commits to main; it says nothing about the code.
   SKIP=ruff,ruff-format,ty,no-commit-to-branch \
     uv run pre-commit run --all-files --show-diff-on-failure
-}
-
-check_requirements() {
-  # The header repeats the export command, so compare without it.
-  export_runtime_requirements | grep -v '^#' >"$tmpdir/expected.txt" || return 1
-  if ! diff -u <(grep -v '^#' requirements.txt) "$tmpdir/expected.txt"; then
-    echo "requirements.txt is out of date. Update it with:"
-    echo "uv export --format requirements.txt --no-dev --group prod" \
-      "--output-file requirements.txt --no-hashes --frozen"
-    return 1
-  fi
 }
 
 check_deploy() {
@@ -67,8 +51,8 @@ check_deploy() {
 }
 
 check_audit() {
-  export_runtime_requirements --no-emit-project \
-    --output-file "$tmpdir/runtime.txt" || return 1
+  uv export --quiet --frozen --no-dev --group prod --no-hashes --no-emit-project \
+    --format requirements.txt --output-file "$tmpdir/runtime.txt" || return 1
   uv tool run "pip-audit==$PIP_AUDIT_VERSION" --requirement "$tmpdir/runtime.txt" \
     --no-deps --disable-pip
 }
@@ -88,7 +72,6 @@ run_step() {
     django) uv run python manage.py check --fail-level WARNING ;;
     migrations) uv run python manage.py makemigrations --check --dry-run ;;
     config-reference) uv run python manage.py generate_config_reference --check ;;
-    requirements) check_requirements ;;
     deploy) check_deploy ;;
     audit) check_audit ;;
     frontend) check_frontend ;;
