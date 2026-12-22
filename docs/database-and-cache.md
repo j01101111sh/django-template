@@ -54,4 +54,5 @@ on every start.
 In tests every test gets its own cache keys. Do not call `cache.clear()`: on Redis it
 empties the whole database, not only the test's keys.
 
-A project that has settled on PostgreSQL can drop these rules and the SQLite CI job.
+The reasons are in [decision record 0005](adr/0005-configurable-database-and-cache.md). A
+project that has settled on PostgreSQL can drop these rules and the SQLite CI job.
