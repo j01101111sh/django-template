@@ -4,8 +4,11 @@ import pytest
 from cryptography.fernet import Fernet
 from django.core.cache import caches
 from django.db import DatabaseError
-from pytest_django import DjangoAssertNumQueries, DjangoCaptureOnCommitCallbacks
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import (
+    DjangoAssertNumQueries,
+    DjangoCaptureOnCommitCallbacks,
+    Settings,
+)
 
 from config.env import Env
 from config.runtime_settings import (
@@ -39,7 +42,7 @@ COLOR = RuntimeSetting(
 
 
 @pytest.fixture(autouse=True)
-def extra_settings(monkeypatch: pytest.MonkeyPatch, settings: SettingsWrapper) -> None:
+def extra_settings(monkeypatch: pytest.MonkeyPatch, settings: Settings) -> None:
     """Define one setting of each kind the template has no example of."""
     for setting in (SECRET, SIZE, COLOR):
         monkeypatch.setitem(RUNTIME_SETTINGS, setting.key, setting)
@@ -139,7 +142,7 @@ def test_secret_is_encrypted_and_masked_in_logs() -> None:
 
 
 def test_secret_with_another_key_counts_as_unset(
-    settings: SettingsWrapper,
+    settings: Settings,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Losing the encryption key loses the secret, not the site."""
@@ -150,7 +153,7 @@ def test_secret_with_another_key_counts_as_unset(
 
 
 @pytest.mark.parametrize("key", ["", "not-a-key"])
-def test_secret_needs_an_encryption_key(settings: SettingsWrapper, key: str) -> None:
+def test_secret_needs_an_encryption_key(settings: Settings, key: str) -> None:
     """Nothing is saved unencrypted."""
     settings.FIELD_ENCRYPTION_KEY = key
     with pytest.raises(SecretValueError, match="FIELD_ENCRYPTION_KEY"):

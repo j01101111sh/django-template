@@ -4,7 +4,7 @@ from http import HTTPStatus
 
 import pytest
 from django.test import Client
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import Settings
 from pytest_django.live_server_helper import LiveServer
 
 from accounts.tests.factories import UserFactory
@@ -63,7 +63,7 @@ def test_readyz_names_the_failing_check(
 @pytest.mark.django_db
 def test_probes_skip_hosts_redirects_sessions_and_users(
     path: str,
-    settings: SettingsWrapper,
+    settings: Settings,
 ) -> None:
     """A signed-in probe on an unknown host is answered without its session."""
     settings.ALLOWED_HOSTS = ["example.com"]
@@ -80,7 +80,7 @@ def test_probes_skip_hosts_redirects_sessions_and_users(
 
 
 @pytest.mark.django_db
-def test_other_paths_still_check_the_host(settings: SettingsWrapper) -> None:
+def test_other_paths_still_check_the_host(settings: Settings) -> None:
     """Only the exact probe paths are exempt."""
     settings.ALLOWED_HOSTS = ["example.com"]
     client = Client(headers={"host": "10.0.0.7:8000"})
@@ -97,7 +97,7 @@ def test_probes_are_read_only(path: str, client: Client) -> None:
 @pytest.mark.django_db
 def test_container_health_check(
     live_server: LiveServer,
-    settings: SettingsWrapper,
+    settings: Settings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The Dockerfile's script passes against a running server, whatever its hosts."""

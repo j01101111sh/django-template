@@ -6,7 +6,7 @@ import re
 import pytest
 from django.http import HttpRequest, HttpResponse
 from django.test import Client, RequestFactory
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import Settings
 
 from core.log.context import NO_REQUEST_ID, current_request_id
 from core.log.filters import RequestIdFilter
@@ -61,7 +61,7 @@ def test_only_a_slow_request_logs_a_summary(
     seconds: float,
     expected: list[str],
     monkeypatch: pytest.MonkeyPatch,
-    settings: SettingsWrapper,
+    settings: Settings,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """The line appears from ``SLOW_REQUEST_MS`` on, and leaves out the query."""

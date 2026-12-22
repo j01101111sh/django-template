@@ -4,7 +4,7 @@ import pytest
 from django.core.cache import caches
 from django.core.management import call_command
 from django.db import connection
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import Settings
 
 from config.database import CACHE_TABLE, cache_from_url
 
@@ -20,7 +20,7 @@ def test_configured_cache_stores_values() -> None:
 
 
 @pytest.mark.django_db
-def test_migrate_creates_the_database_cache_table(settings: SettingsWrapper) -> None:
+def test_migrate_creates_the_database_cache_table(settings: Settings) -> None:
     """``migrate`` creates the table when it is missing, and can run again."""
     with connection.cursor() as cursor:
         cursor.execute(f"DROP TABLE IF EXISTS {CACHE_TABLE}")
@@ -31,7 +31,7 @@ def test_migrate_creates_the_database_cache_table(settings: SettingsWrapper) -> 
 
 
 @pytest.mark.django_db
-def test_migrate_creates_no_table_for_redis(settings: SettingsWrapper) -> None:
+def test_migrate_creates_no_table_for_redis(settings: Settings) -> None:
     """A project on Redis gets no unused table."""
     with connection.cursor() as cursor:
         cursor.execute(f"DROP TABLE IF EXISTS {CACHE_TABLE}")

@@ -9,7 +9,7 @@ from django.core.management import call_command
 from django.db import InterfaceError, OperationalError, connection
 from django.db.migrations.recorder import MigrationRecorder
 from django.test.utils import CaptureQueriesContext
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import Settings
 
 from config.database import CACHE_TABLE, cache_from_url
 from core.services import readiness
@@ -64,7 +64,7 @@ def test_database_failure_is_logged_but_not_disclosed(
 
 
 def test_cache_that_raises_fails(
-    settings: SettingsWrapper,
+    settings: Settings,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -80,7 +80,7 @@ def test_cache_that_raises_fails(
     assert "redis.internal" in caplog.text
 
 
-def test_cache_that_loses_values_fails(settings: SettingsWrapper) -> None:
+def test_cache_that_loses_values_fails(settings: Settings) -> None:
     """A cache that accepts a value and drops it is not working."""
     settings.CACHES = {
         "default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"},
@@ -93,7 +93,7 @@ def test_cache_that_loses_values_fails(settings: SettingsWrapper) -> None:
 
 
 @pytest.mark.django_db
-def test_database_cache_is_only_read(settings: SettingsWrapper) -> None:
+def test_database_cache_is_only_read(settings: Settings) -> None:
     """A probe never takes the write lock of a SQLite database."""
     settings.CACHES = {"default": cache_from_url("")}
     call_command("createcachetable", verbosity=0)
@@ -104,7 +104,7 @@ def test_database_cache_is_only_read(settings: SettingsWrapper) -> None:
 
 
 @pytest.mark.django_db
-def test_missing_cache_table_fails(settings: SettingsWrapper) -> None:
+def test_missing_cache_table_fails(settings: Settings) -> None:
     """A database cache whose table was never created is reported."""
     with connection.cursor() as cursor:
         cursor.execute(f"DROP TABLE IF EXISTS {CACHE_TABLE}")
@@ -150,7 +150,7 @@ def test_unreadable_migrations_fail(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_database_outage_skips_only_what_needs_it(
     caches_setting: dict[str, object],
     cache_result: CheckResult,
-    settings: SettingsWrapper,
+    settings: Settings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A cache outside the database is still checked, one inside it is not."""

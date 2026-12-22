@@ -5,8 +5,7 @@ from cryptography.fernet import Fernet
 from django.contrib.auth.models import Permission
 from django.test import Client
 from django.urls import reverse
-from pytest_django import DjangoCaptureOnCommitCallbacks
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import DjangoCaptureOnCommitCallbacks, Settings
 
 from accounts.tests.factories import UserFactory
 from config.runtime_settings import RUNTIME_SETTINGS, RuntimeSetting
@@ -20,7 +19,7 @@ ADD_URL = f"{LIST_URL}add/?key="
 
 
 @pytest.fixture
-def secret_key(monkeypatch: pytest.MonkeyPatch, settings: SettingsWrapper) -> str:
+def secret_key(monkeypatch: pytest.MonkeyPatch, settings: Settings) -> str:
     """Define a secret setting and return its key."""
     setting = RuntimeSetting(
         key="TEST_SECRET",
@@ -139,7 +138,7 @@ def test_secret_is_never_shown(
 def test_secret_without_an_encryption_key_is_a_form_error(
     admin_client: Client,
     secret_key: str,
-    settings: SettingsWrapper,
+    settings: Settings,
 ) -> None:
     """The form says what to set, and saves nothing."""
     settings.FIELD_ENCRYPTION_KEY = ""
