@@ -1,7 +1,9 @@
+"""The landing page."""
+
 from django.views.generic import TemplateView
 
 
 class SplashView(TemplateView):
-    """The home page."""
+    """Show the landing page."""
 
     template_name = "splash.html"

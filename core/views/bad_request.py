@@ -1,3 +1,5 @@
+"""The 400 Bad Request page."""
+
 import logging
 
 from django.http import HttpRequest, HttpResponse
@@ -7,8 +9,7 @@ logger = logging.getLogger(__name__)
 
 
 def bad_request(request: HttpRequest, exception: Exception) -> HttpResponse:
-    """
-    Custom 400 Bad Request handler.
+    """Custom 400 Bad Request handler.
 
     Args:
         request: The HTTP request.

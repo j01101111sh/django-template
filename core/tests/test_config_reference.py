@@ -34,13 +34,13 @@ class ConfigReferenceTests(SimpleTestCase):
                 path.write_text("old", encoding="utf-8")
                 with self.assertRaisesMessage(CommandError, "out of date"):
                     call_command(COMMAND, "--check", stdout=StringIO())
-                self.assertEqual(path.read_text(encoding="utf-8"), "old")
+                assert path.read_text(encoding="utf-8") == "old"
                 call_command(COMMAND, stdout=StringIO())
                 call_command(COMMAND, "--check", stdout=StringIO())
 
     def test_secret_defaults_are_hidden(self) -> None:
         """A secret's default never reaches the document."""
-        self.assertNotIn("django-insecure", render_config_reference(env.variables))
+        assert "django-insecure" not in render_config_reference(env.variables)
 
     def test_env_example_lists_every_variable(self) -> None:
         """``.env.example`` names exactly the registered variables."""
@@ -50,4 +50,4 @@ class ConfigReferenceTests(SimpleTestCase):
             for line in text.splitlines()
             if line and not line.startswith("#")
         }
-        self.assertEqual(names, {var.name for var in env.variables})
+        assert names == {var.name for var in env.variables}

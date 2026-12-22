@@ -17,4 +17,4 @@ class MaskEmailTests(SimpleTestCase):
             ("not-an-email", "not-an-email"),
         ):
             with self.subTest(email=email):
-                self.assertEqual(mask_email(email), masked)
+                assert mask_email(email) == masked

@@ -27,4 +27,4 @@ class SiteNameTests(TestCase):
         """No template holds a name to replace by hand."""
         for path in (Path(settings.BASE_DIR) / "templates").rglob("*.html"):
             with self.subTest(path=path.name):
-                self.assertNotIn("[PROJECT NAME]", path.read_text(encoding="utf-8"))
+                assert "[PROJECT NAME]" not in path.read_text(encoding="utf-8")

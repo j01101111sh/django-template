@@ -1,3 +1,5 @@
+"""The announcement list page."""
+
 from django.db.models import QuerySet
 from django.views.generic import ListView
 
@@ -6,8 +8,8 @@ from blog.services.post_access import visible_posts
 
 
 class PostListView(ListView):
-    """
-    View to list all published site announcements.
+    """View to list all published site announcements.
+
     Ordered by creation date (descending).
     """
 
@@ -17,7 +19,5 @@ class PostListView(ListView):
     paginate_by = 5
 
     def get_queryset(self) -> QuerySet[Post]:
-        """
-        Return only published posts, unless the user is staff.
-        """
+        """Return only published posts, unless the user is staff."""
         return visible_posts(self.request.user)

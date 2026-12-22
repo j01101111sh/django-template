@@ -1,6 +1,6 @@
 """Settings for the test suite (pytest uses these)."""
 
-from config.settings.base import *  # noqa: F403
+from config.settings.base import *  # noqa: F403  # extends the base settings
 from config.settings.base import LOGGING, TEMPLATES
 
 # A fast, insecure hasher keeps user-creating tests quick. Never use it elsewhere.

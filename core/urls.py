@@ -1,3 +1,5 @@
+"""URL routes for ``core``."""
+
 from django.urls import path
 
 from .views import (

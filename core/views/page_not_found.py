@@ -1,3 +1,5 @@
+"""The 404 Page Not Found page."""
+
 import logging
 
 from django.http import HttpRequest, HttpResponse
@@ -7,8 +9,7 @@ logger = logging.getLogger(__name__)
 
 
 def page_not_found(request: HttpRequest, exception: Exception) -> HttpResponse:
-    """
-    Custom 404 Page Not Found handler.
+    """Custom 404 Page Not Found handler.
 
     Args:
         request: The HTTP request.

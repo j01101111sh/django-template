@@ -1,7 +1,7 @@
 """Settings for production (the WSGI and ASGI entry points use these)."""
 
 from config.env import env
-from config.settings.base import *  # noqa: F403
+from config.settings.base import *  # noqa: F403  # extends the base settings
 
 DEBUG = False
 

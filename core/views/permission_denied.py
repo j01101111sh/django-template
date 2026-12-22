@@ -1,3 +1,5 @@
+"""The 403 Permission Denied page."""
+
 import logging
 
 from django.http import HttpRequest, HttpResponse
@@ -7,8 +9,7 @@ logger = logging.getLogger(__name__)
 
 
 def permission_denied(request: HttpRequest, exception: Exception) -> HttpResponse:
-    """
-    Custom 403 Permission Denied handler.
+    """Custom 403 Permission Denied handler.
 
     Args:
         request: The HTTP request.

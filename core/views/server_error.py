@@ -1,3 +1,5 @@
+"""The 500 Internal Server Error page."""
+
 import logging
 
 from django.http import HttpRequest, HttpResponse
@@ -7,8 +9,7 @@ logger = logging.getLogger(__name__)
 
 
 def server_error(request: HttpRequest) -> HttpResponse:
-    """
-    Custom 500 Internal Server Error handler.
+    """Custom 500 Internal Server Error handler.
 
     Args:
         request: The HTTP request.

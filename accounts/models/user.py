@@ -1,11 +1,12 @@
+"""The project's user model."""
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.urls import reverse
 
 
 class User(AbstractUser):
-    """
-    A person who can sign in, with extra profile fields for public display.
+    """A person who can sign in, with extra profile fields for public display.
 
     Refer to it through ``settings.AUTH_USER_MODEL`` or ``get_user_model()``,
     never Django's default ``auth.User``.

@@ -1,3 +1,5 @@
+"""Tests for viewing a profile."""
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -5,7 +7,10 @@ from accounts.tests.factories import UserFactory
 
 
 class UserDetailViewTests(TestCase):
+    """The public profile page."""
+
     def setUp(self) -> None:
+        """Create the profile's owner and another user."""
         self.user, self.password = UserFactory.create(
             bio="Sample bio",
             location="Seattle, WA",
@@ -24,7 +29,7 @@ class UserDetailViewTests(TestCase):
         self.client.login(username=self.user.username, password=self.password)
         response = self.client.get(self.url)
 
-        self.assertEqual(response.status_code, 200)
+        assert response.status_code == 200
         self.assertTemplateUsed(response, "accounts/user_detail.html")
         self.assertContains(response, self.user.username)
         self.assertContains(response, self.user.bio)
@@ -57,6 +62,6 @@ class UserDetailViewTests(TestCase):
 
         response = self.client.get(url)
 
-        self.assertEqual(response.status_code, 200)
+        assert response.status_code == 200
         self.assertContains(response, user_no_bio.username)
         self.assertContains(response, "No bio provided.")

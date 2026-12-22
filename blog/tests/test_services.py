@@ -29,15 +29,15 @@ class BlogPermissionTests(TestCase):
 
     def test_drafts_are_for_staff(self) -> None:
         """Only staff see drafts and the edit link."""
-        self.assertCountEqual(visible_posts(self.staff), [self.published, self.draft])
-        self.assertTrue(can_edit_posts(self.staff))
+        assert set(visible_posts(self.staff)) == {self.published, self.draft}
+        assert can_edit_posts(self.staff)
         for user in (self.user, AnonymousUser()):
             with self.subTest(user=str(user)):
-                self.assertCountEqual(visible_posts(user), [self.published])
-                self.assertFalse(can_edit_posts(user))
+                assert set(visible_posts(user)) == {self.published}
+                assert not can_edit_posts(user)
 
     def test_authors_are_staff(self) -> None:
         """The list of eligible authors agrees with the rule for one user."""
-        self.assertTrue(can_author_posts(self.staff))
-        self.assertFalse(can_author_posts(self.user))
-        self.assertCountEqual(eligible_authors(), [self.staff])
+        assert can_author_posts(self.staff)
+        assert not can_author_posts(self.user)
+        assert set(eligible_authors()) == {self.staff}

@@ -1,3 +1,5 @@
+"""URL routes for accounts and profiles."""
+
 from django.contrib.auth import urls as auth_urls
 from django.urls import include, path
 

@@ -37,5 +37,4 @@ def render_markdown(value: str) -> SafeString:
 
     # 4. Mark as safe
     # We can safely mark this as safe because we have just sanitized it.
-    # The '# nosec B308' comment suppresses the Bandit security warning.
-    return mark_safe(clean_content)  # nosec
+    return mark_safe(clean_content)  # nosec B308 B703  # sanitized by nh3 above

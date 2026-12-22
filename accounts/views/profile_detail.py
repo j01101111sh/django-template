@@ -1,3 +1,5 @@
+"""The profile page."""
+
 from typing import Any
 
 from django.contrib.auth import get_user_model
@@ -15,7 +17,7 @@ class UserDetailView(LoginRequiredMixin, DetailView):
     slug_url_kwarg = "username"
     template_name = "accounts/user_detail.html"
 
-    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+    def get_context_data(self, **kwargs: object) -> dict[str, Any]:
         """Tell the template whether to offer editing."""
         context = super().get_context_data(**kwargs)
         context["can_edit_profile"] = can_edit_profile(self.request.user, self.object)

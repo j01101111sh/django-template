@@ -15,7 +15,7 @@ class ProfileAccessTests(TestCase):
         owner, _ = UserFactory.create()
         other, _ = UserFactory.create()
         staff, _ = UserFactory.create(is_staff=True)
-        self.assertTrue(can_edit_profile(owner, owner))
+        assert can_edit_profile(owner, owner)
         for user in (other, staff, AnonymousUser()):
             with self.subTest(user=str(user)):
-                self.assertFalse(can_edit_profile(user, owner))
+                assert not can_edit_profile(user, owner)

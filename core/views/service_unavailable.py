@@ -1,3 +1,5 @@
+"""The 503 Service Unavailable page."""
+
 import logging
 
 from django.http import HttpRequest, HttpResponse
@@ -10,8 +12,7 @@ def service_unavailable(
     request: HttpRequest,
     exception: Exception | None = None,
 ) -> HttpResponse:
-    """
-    Custom 503 Service Unavailable view.
+    """Custom 503 Service Unavailable view.
 
     Note: Django does not have a default handler for 503. This view can be used
     by custom middleware (e.g., for maintenance mode) or manual triggers.
