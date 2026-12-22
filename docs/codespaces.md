@@ -23,8 +23,8 @@ Ctrl-C stops everything. In a codespace, keep port 8000 private: anyone who can 
 it can sign in with these passwords.
 
 `scripts/dev.sh` runs each line of `Procfile.dev`: the web server, and the watcher
-that rebuilds the [front end](frontend.md) when a source or template changes. To add a process, such as a worker,
-add a line there.
+that rebuilds the [front end](frontend.md) when a source or template changes. To add
+a process, such as a worker, add a line there.
 
 ## What is in it
 
@@ -87,5 +87,5 @@ rm db.sqlite3
 ## Without the dev container
 
 `dev_setup.sh` and `scripts/dev.sh` also work on your own machine with
-[uv](https://docs.astral.sh/uv/) and the Node version in `.nvmrc`. Choose a database first: copy `.env.example` to
-`.env` and edit `DATABASE_URL` and `REDIS_URL`.
+[uv](https://docs.astral.sh/uv/) and the Node version in `.nvmrc`. Choose a database
+first: copy `.env.example` to `.env` and edit `DATABASE_URL` and `REDIS_URL`.

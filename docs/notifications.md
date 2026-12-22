@@ -10,7 +10,8 @@ database row, saved by the request that causes it.
 | Too many failed sign-ins | every active member of staff | a [lockout](accounts.md#failed-sign-ins) starts, at most once in each clock hour |
 
 People open, mark as read and delete their own notifications. Nobody sees another person's,
-staff included. Under **Settings** in the inbox, each kind has a switch. All are on at first.
+staff included. Under **Settings** in the inbox, each kind has a switch. All are on
+at first.
 
 The staff notification links to the account events in the admin, which need the permission
 to view them.

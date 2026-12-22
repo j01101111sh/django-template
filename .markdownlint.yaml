@@ -1,3 +1,10 @@
-# Tables cannot wrap, so the line length limit skips them.
+# Prose wraps at about 90. Tables cannot wrap, so the line length limit skips them.
 MD013:
+  line_length: 92
   tables: false
+# A line that starts with an issue number, such as "#85 adds the tests", is not a heading.
+# The fix for this rule would turn it into one.
+MD018: false
+# Agent files have a `name` in their front matter instead of a heading.
+MD041:
+  front_matter_title: "^\\s*(name|title)\\s*[:=]"

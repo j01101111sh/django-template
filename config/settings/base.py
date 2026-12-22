@@ -71,7 +71,7 @@ APP_BASE_URL = env.get_parsed(
     type_name="url",
     default=DEFAULT_BASE_URL,
     description="The address people use to reach the site, such as "
-    "https://www.example.com. Allowed hosts, trusted origins, secure cookies and "
+    "`https://www.example.com`. Allowed hosts, trusted origins, secure cookies and "
     "proxy settings follow from it.",
     required_in_prod=True,
 )
