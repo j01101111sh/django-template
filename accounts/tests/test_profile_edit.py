@@ -6,7 +6,7 @@ from django.contrib.messages import get_messages
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.tests.factories import UserFactory
+from accounts.tests.factories import DEFAULT_PASSWORD, UserFactory
 
 
 class ProfileEditViewTests(TestCase):
@@ -15,7 +15,7 @@ class ProfileEditViewTests(TestCase):
     @override
     def setUp(self) -> None:
         """Create the user whose profile is edited."""
-        self.user, self.password = UserFactory.create()
+        self.user = UserFactory.create()
         self.url = reverse("profile_edit")
 
     def test_redirect_if_not_logged_in(self) -> None:
@@ -25,7 +25,7 @@ class ProfileEditViewTests(TestCase):
 
     def test_page_renders_for_logged_in_user(self) -> None:
         """Test that the profile edit page renders correctly for authenticated users."""
-        self.client.login(username=self.user.username, password=self.password)
+        self.client.login(username=self.user.username, password=DEFAULT_PASSWORD)
         response = self.client.get(self.url)
 
         assert response.status_code == 200
@@ -38,11 +38,12 @@ class ProfileEditViewTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(self.url)
         assert list(response.context["form"].fields) == ["bio", "location", "website"]
-        self.assertNotContains(response, "password")
+        self.assertNotContains(response, self.user.password)
+        self.assertNotContains(response, 'name="password"')
 
     def test_update_profile_success(self) -> None:
         """Test that a user can successfully update their profile."""
-        self.client.login(username=self.user.username, password=self.password)
+        self.client.login(username=self.user.username, password=DEFAULT_PASSWORD)
 
         data = {
             "bio": "Updated bio content.",
@@ -67,7 +68,7 @@ class ProfileEditViewTests(TestCase):
 
     def test_update_profile_invalid_url(self) -> None:
         """Test that invalid data (e.g. bad URL) prevents update and shows errors."""
-        self.client.login(username=self.user.username, password=self.password)
+        self.client.login(username=self.user.username, password=DEFAULT_PASSWORD)
 
         old_bio = self.user.bio
         data = {

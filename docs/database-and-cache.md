@@ -15,6 +15,7 @@ startup and shows both options.
 The dev container runs PostgreSQL and Redis.
 [Dev container and Codespaces](codespaces.md#use-sqlite-or-go-without-redis) shows how
 to remove either.
+[Docker Compose](compose.md#without-postgresql-or-redis) does the same for hosting.
 
 ## Choosing a database
 

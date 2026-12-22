@@ -119,8 +119,8 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: config.settings.prod
           SECRET_KEY: ci-only
-          ALLOWED_HOSTS: localhost
-      - run: uv run pytest -n auto
+          APP_BASE_URL: http://localhost
+      - run: uv run pytest
       - name: Report coverage of the changed lines
         if: github.event_name == 'pull_request'
         run: uv run diff-cover coverage.xml --compare-branch=origin/main --fail-under=0
@@ -179,3 +179,7 @@ jobs:
       - run: docker build --tag app:ci .
       - name: Start the image with each database and cache setup
         run: scripts/smoke_test_image.sh app:ci
+      - name: Start each Compose stack
+        run: scripts/smoke_test_compose.sh
+      - name: Back up and restore PostgreSQL
+        run: scripts/check_backup.sh

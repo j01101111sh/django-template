@@ -11,19 +11,17 @@ always finish.
 | `ruff` | `ruff check` and `ruff format --check` on the whole repository | yes |
 | `types` | the strict type check | yes |
 | `frontend` | type-checks the TypeScript, then builds the front end | yes |
-| `pytest (postgres)` | Django's system, migration and configuration reference checks, `collectstatic` with the production settings, then the tests, on PostgreSQL with Redis | yes |
+| `pytest (postgres)` | Django's system, migration and configuration reference checks, `collectstatic` with the production settings, then the [tests](testing.md) with their coverage minimums, on PostgreSQL with Redis | yes |
 | `pytest (sqlite)` | the same on SQLite without Redis | yes |
 | `pre-commit` | every other pre-commit hook on all files | yes |
-| `docker` | builds the image and [starts it](docker.md#testing-the-image) on SQLite, and on PostgreSQL with Redis | yes |
+| `docker` | builds the image and [starts it](docker.md#testing-the-image) on SQLite, and on PostgreSQL with Redis; starts each [Compose stack](compose.md); [backs up and restores](backup.md) PostgreSQL | yes |
 | `security` | `check --deploy` on the production settings, and `pip-audit` on the runtime dependencies | no |
 
 `security` is not required because a newly published advisory would block pull
 requests that have nothing to do with it. Look at it when it fails.
 
-The deployment check ignores four warnings, for HSTS, the HTTPS redirect and
-secure cookies, because the project has no settings for them yet. Any other
-warning fails the job. The list is `PENDING_DEPLOY_WARNINGS` in
-`scripts/check.sh`.
+The deployment check runs with every HTTPS option on, and any warning fails it. See
+[security.md](security.md#checking-a-deployment).
 
 Two more workflows run beside CI. `codeql.yml` reports the `Analyze (python)` and
 `CodeQL` checks, which should also be required. `devcontainer.yml` creates the

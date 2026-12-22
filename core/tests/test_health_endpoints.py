@@ -69,7 +69,7 @@ def test_probes_skip_hosts_redirects_sessions_and_users(
     settings.ALLOWED_HOSTS = ["example.com"]
     settings.SECURE_SSL_REDIRECT = True
     client = Client(headers={"host": "10.0.0.7:8000"})
-    user, _password = UserFactory.create()
+    user = UserFactory.create()
     client.force_login(user)
     response = client.get(path)
     assert response.status_code == HTTPStatus.OK
@@ -94,6 +94,7 @@ def test_probes_are_read_only(path: str, client: Client) -> None:
     assert client.post(path).status_code == HTTPStatus.METHOD_NOT_ALLOWED
 
 
+@pytest.mark.enable_socket
 @pytest.mark.django_db
 def test_container_health_check(
     live_server: LiveServer,
@@ -106,6 +107,7 @@ def test_container_health_check(
     assert is_healthy(live_server.thread.port)
 
 
+@pytest.mark.enable_socket
 def test_container_health_check_fails_without_a_server() -> None:
     """Nothing listens on port 1, so the script reports a failure."""
     assert not is_healthy(1)

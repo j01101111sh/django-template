@@ -10,14 +10,30 @@ from typing import Any
 
 from dotenv import load_dotenv
 
+from config.base_url import (
+    DEFAULT_BASE_URL,
+    allowed_hosts,
+    is_https,
+    parse_base_url,
+    parse_extra_hosts,
+    trusted_origins,
+)
+from config.csp import content_security_policy
 from config.database import DATABASE_CHOICES, cache_from_url, database_from_url
 from config.env import env
+from config.hardening import (
+    DEFAULT_ADMIN_URL,
+    check_https_options,
+    parse_admin_url,
+    parse_header_name,
+)
 from config.log_config import (
     build_logging,
     parse_format,
     parse_level,
     parse_logger_levels,
 )
+from config.mail import mailers_from_url
 from config.runtime_settings import register_runtime_settings
 from config.secret_keys import DATA_DIR_DESCRIPTION, load_saved_keys
 
@@ -48,18 +64,95 @@ SECRET_KEY = env.get_str(
 
 DEBUG = False
 
-ALLOWED_HOSTS = env.get_list(
-    "ALLOWED_HOSTS",
-    default=[],
-    description="Comma-separated host names the site is served from.",
+# The site's address, and what follows from it. See docs/base-url.md.
+APP_BASE_URL = env.get_parsed(
+    "APP_BASE_URL",
+    parser=parse_base_url,
+    type_name="url",
+    default=DEFAULT_BASE_URL,
+    description="The address people use to reach the site, such as "
+    "https://www.example.com. Allowed hosts, trusted origins, secure cookies and "
+    "proxy settings follow from it.",
     required_in_prod=True,
 )
-
-CSRF_TRUSTED_ORIGINS = env.get_list(
-    "CSRF_TRUSTED_ORIGINS",
+EXTRA_ALLOWED_HOSTS = env.get_parsed(
+    "EXTRA_ALLOWED_HOSTS",
+    parser=parse_extra_hosts,
+    type_name="list",
     default=[],
-    description="Comma-separated origins, with scheme, trusted for unsafe requests "
-    "such as form posts.",
+    description="Comma-separated other hosts that reach the same site, each with an "
+    "optional port.",
+)
+TRUST_PROXY_HEADERS = env.get_bool(
+    "TRUST_PROXY_HEADERS",
+    default=True,
+    description="Whether an https site believes the X-Forwarded-Proto header. Turn it "
+    "off if no proxy in front of the app sets that header itself.",
+)
+
+_https = is_https(APP_BASE_URL)
+ALLOWED_HOSTS = allowed_hosts(APP_BASE_URL, EXTRA_ALLOWED_HOSTS)
+CSRF_TRUSTED_ORIGINS = trusted_origins(APP_BASE_URL, EXTRA_ALLOWED_HOSTS)
+SESSION_COOKIE_SECURE = _https
+CSRF_COOKIE_SECURE = _https
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https") if _https and TRUST_PROXY_HEADERS else None
+)
+
+# HTTPS options, off until chosen. See docs/security.md.
+SECURE_HSTS_SECONDS = env.get_int(
+    "SECURE_HSTS_SECONDS",
+    default=0,
+    description="How long browsers must insist on HTTPS after a visit (HSTS), in "
+    "seconds. 0 turns it off. Hard to undo.",
+)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env.get_bool(
+    "SECURE_HSTS_INCLUDE_SUBDOMAINS",
+    default=False,
+    description="Whether HSTS also covers every subdomain of the site's host.",
+)
+SECURE_HSTS_PRELOAD = env.get_bool(
+    "SECURE_HSTS_PRELOAD",
+    default=False,
+    description="Whether browsers may ship the host in their built-in HSTS list. Very "
+    "hard to undo.",
+)
+SECURE_SSL_REDIRECT = env.get_bool(
+    "SECURE_SSL_REDIRECT",
+    default=False,
+    description="Whether the app redirects HTTP to HTTPS itself. Leave it off if the "
+    "proxy does so.",
+)
+check_https_options(
+    https=_https,
+    hsts_seconds=SECURE_HSTS_SECONDS,
+    hsts_include_subdomains=SECURE_HSTS_INCLUDE_SUBDOMAINS,
+    hsts_preload=SECURE_HSTS_PRELOAD,
+    ssl_redirect=SECURE_SSL_REDIRECT,
+)
+
+# Django's defaults, repeated so that an upgrade cannot loosen them unnoticed.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+
+# The content security policy. See docs/csp.md.
+CSP_REPORT_ONLY = env.get_bool(
+    "CSP_REPORT_ONLY",
+    default=False,
+    description="Whether browsers only report what the content security policy would "
+    "block, in their console. For finding problems.",
+)
+SECURE_CSP = {} if CSP_REPORT_ONLY else content_security_policy()
+SECURE_CSP_REPORT_ONLY = content_security_policy() if CSP_REPORT_ONLY else {}
+
+ADMIN_URL = env.get_parsed(
+    "ADMIN_URL",
+    parser=parse_admin_url,
+    type_name="str",
+    default=DEFAULT_ADMIN_URL,
+    description="URL path of the admin.",
 )
 
 # Settings staff can change in the admin. Read them with
@@ -97,6 +190,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     # WhiteNoise's documentation asks for it directly after SecurityMiddleware.
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "core.middleware.FeatureGateMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -117,6 +211,7 @@ TEMPLATES: list[dict[str, Any]] = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.csp",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.layout.layout",
@@ -185,6 +280,51 @@ PORT = env.get_int(
 # Dotted paths of callables that take no arguments. Every container start runs them
 # after migrating, in this order, so running one again must change nothing.
 STARTUP_HOOKS: list[str] = []
+
+# Signing in. See docs/accounts.md.
+AUTHENTICATION_BACKENDS = ["accounts.backends.ThrottledModelBackend"]
+LOGIN_MAX_FAILURES_PER_USERNAME = env.get_int(
+    "LOGIN_MAX_FAILURES_PER_USERNAME",
+    default=5,
+    description="Failed sign-ins after which a username is locked out.",
+)
+LOGIN_MAX_FAILURES_PER_IP = env.get_int(
+    "LOGIN_MAX_FAILURES_PER_IP",
+    default=20,
+    description="Failed sign-ins after which an IP address is locked out.",
+)
+LOGIN_FAILURE_WINDOW_SECONDS = env.get_int(
+    "LOGIN_FAILURE_WINDOW_SECONDS",
+    default=900,
+    description="How long failed sign-ins count, in seconds. A lockout ends when the "
+    "first of them is this old.",
+)
+CLIENT_IP_HEADER = env.get_parsed(
+    "CLIENT_IP_HEADER",
+    parser=parse_header_name,
+    type_name="str",
+    default="",
+    description="Header in which the proxy passes on the visitor's IP address, such as "
+    "X-Forwarded-For or X-Real-IP. An https site without it has no limit per address.",
+)
+# How long a password reset link works, in seconds.
+PASSWORD_RESET_TIMEOUT = 24 * 60 * 60
+
+# Mail. See docs/accounts.md.
+EMAIL_URL = env.get_str(
+    "EMAIL_URL",
+    default="",
+    description="Mail server: smtp://user:password@host:587 or "
+    "smtps://user:password@host:465, or console: to print mail. When empty, the app "
+    "sends no mail and password reset by email is off.",
+    secret=True,
+)
+MAILERS = mailers_from_url(EMAIL_URL)
+DEFAULT_FROM_EMAIL = env.get_str(
+    "DEFAULT_FROM_EMAIL",
+    default="webmaster@localhost",
+    description="Sender of the mail that the app sends.",
+)
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -274,13 +414,6 @@ SENTRY_DSN = env.get_str(
     secret=True,
 )
 SENTRY_ENVIRONMENT = "development"
-
-ADMIN_URL = env.get_str(
-    "ADMIN_URL",
-    default="admin/",
-    description="Reserved for the admin's URL path. Not used yet: the admin is always "
-    "served at admin/.",
-)
 
 # Caching: Redis by default, or a database table. See docs/database-and-cache.md.
 REDIS_URL = env.get_str(

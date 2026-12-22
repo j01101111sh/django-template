@@ -20,7 +20,7 @@ class BlogModelTests(TestCase):
     @override
     def setUp(self) -> None:
         """Create a staff user to act as the author."""
-        self.user, _ = UserFactory.create(is_staff=True)
+        self.user = UserFactory.create(is_staff=True)
 
     def test_create_post(self) -> None:
         """Test that a Post can be created successfully."""
@@ -37,7 +37,7 @@ class BlogModelTests(TestCase):
 
     def test_create_post_by_non_staff_fails(self) -> None:
         """Test that creating a post with a non-staff user raises a ValidationError."""
-        non_staff_user, _ = UserFactory.create(is_staff=False)
+        non_staff_user = UserFactory.create(is_staff=False)
         with pytest.raises(ValidationError):
             Post.objects.create(
                 title="Fail Post",
@@ -53,8 +53,8 @@ class BlogViewTests(TestCase):
     @override
     def setUp(self) -> None:
         """Create a regular user, a staff user, a published post and a draft."""
-        self.user, _ = UserFactory.create()
-        self.staff_user, _ = UserFactory.create(is_staff=True)
+        self.user = UserFactory.create()
+        self.staff_user = UserFactory.create(is_staff=True)
         self.published_post = Post.objects.create(
             title="Published Post",
             slug="published-post",
@@ -238,8 +238,8 @@ class BlogAdminTests(TestCase):
     def setUp(self) -> None:
         """Create an admin site, a staff user and a regular user."""
         self.site = AdminSite()
-        self.staff_user, _ = UserFactory.create(is_staff=True, username="staff_user")
-        self.regular_user, _ = UserFactory.create(
+        self.staff_user = UserFactory.create(is_staff=True, username="staff_user")
+        self.regular_user = UserFactory.create(
             is_staff=False,
             username="regular_user",
         )

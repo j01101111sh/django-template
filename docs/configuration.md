@@ -15,13 +15,20 @@ Change one and restart.
 
 | Variable | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `ADMIN_URL` | str | `admin/` | no | Reserved for the admin's URL path. Not used yet: the admin is always served at admin/. |
-| `ALLOWED_HOSTS` | list | empty | in production | Comma-separated host names the site is served from. |
-| `CSRF_TRUSTED_ORIGINS` | list | empty | no | Comma-separated origins, with scheme, trusted for unsafe requests such as form posts. |
+| `ADMIN_URL` | str | `admin/` | no | URL path of the admin. |
+| `APP_BASE_URL` | url | `http://localhost:8000` | in production | The address people use to reach the site, such as https://www.example.com. Allowed hosts, trusted origins, secure cookies and proxy settings follow from it. |
+| `CLIENT_IP_HEADER` | str | empty | no | Header in which the proxy passes on the visitor's IP address, such as X-Forwarded-For or X-Real-IP. An https site without it has no limit per address. |
+| `CSP_REPORT_ONLY` | bool | `false` | no | Whether browsers only report what the content security policy would block, in their console. For finding problems. |
 | `DATABASE_URL` | str | empty | yes, unless `PGDATABASE` is set | Database connection URL: postgres://user:password@host:5432/name for PostgreSQL, or sqlite:///db.sqlite3 for SQLite, in DATA_DIR. Wins over the PG* variables. |
 | `DATA_DIR` | str | empty | no | Directory for generated secret keys and a SQLite database. When empty, the project folder. The Docker image sets it to /data. |
 | `DB_WAIT_SECONDS` | int | `60` | no | How long a starting container waits for PostgreSQL, in seconds. |
+| `DEFAULT_FROM_EMAIL` | str | `webmaster@localhost` | no | Sender of the mail that the app sends. |
+| `EMAIL_URL` | str | empty | no | Mail server: smtp://user:password@host:587 or smtps://user:password@host:465, or console: to print mail. When empty, the app sends no mail and password reset by email is off. |
+| `EXTRA_ALLOWED_HOSTS` | list | empty | no | Comma-separated other hosts that reach the same site, each with an optional port. |
 | `FIELD_ENCRYPTION_KEY` | str | empty | no | Fernet key that encrypts secret runtime settings in the database. Needed only to save one. Saved secrets are unreadable without it. The Docker image generates one when it is empty and DATA_DIR is on a volume. |
+| `LOGIN_FAILURE_WINDOW_SECONDS` | int | `900` | no | How long failed sign-ins count, in seconds. A lockout ends when the first of them is this old. |
+| `LOGIN_MAX_FAILURES_PER_IP` | int | `20` | no | Failed sign-ins after which an IP address is locked out. |
+| `LOGIN_MAX_FAILURES_PER_USERNAME` | int | `5` | no | Failed sign-ins after which a username is locked out. |
 | `LOG_FORMAT` | str | empty | no | text or json. When empty: json in production, text elsewhere. |
 | `LOG_LEVEL` | str | `INFO` | no | Lowest level to log: DEBUG, INFO, WARNING, ERROR or CRITICAL. |
 | `LOG_LEVELS` | list | empty | no | Comma-separated levels for single loggers, such as blog=DEBUG,django.request=ERROR. They win over LOG_LEVEL. |
@@ -33,8 +40,13 @@ Change one and restart.
 | `PORT` | int | `8000` | no | Port that Gunicorn listens on. |
 | `REDIS_URL` | str | empty | no | Redis connection URL for the cache, such as redis://host:6379/0. When empty, the cache is a database table. |
 | `SECRET_KEY` | str | *(secret)* | in production | Django secret key used for signing. Changing it logs everyone out. The Docker image generates one when it is empty. |
+| `SECURE_HSTS_INCLUDE_SUBDOMAINS` | bool | `false` | no | Whether HSTS also covers every subdomain of the site's host. |
+| `SECURE_HSTS_PRELOAD` | bool | `false` | no | Whether browsers may ship the host in their built-in HSTS list. Very hard to undo. |
+| `SECURE_HSTS_SECONDS` | int | `0` | no | How long browsers must insist on HTTPS after a visit (HSTS), in seconds. 0 turns it off. Hard to undo. |
+| `SECURE_SSL_REDIRECT` | bool | `false` | no | Whether the app redirects HTTP to HTTPS itself. Leave it off if the proxy does so. |
 | `SENTRY_DSN` | str | empty | no | Sentry project DSN. When empty, no errors are reported. |
 | `SLOW_REQUEST_MS` | int | `2000` | no | Requests that take at least this many milliseconds log a summary line. 0 logs every request. |
+| `TRUST_PROXY_HEADERS` | bool | `true` | no | Whether an https site believes the X-Forwarded-Proto header. Turn it off if no proxy in front of the app sets that header itself. |
 
 ## Runtime settings
 

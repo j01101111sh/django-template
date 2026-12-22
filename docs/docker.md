@@ -12,7 +12,7 @@ With SQLite and no Redis, everything is in one container and one volume:
 ```sh
 docker build --tag app .
 docker run --publish 8000:8000 --volume app-data:/data \
-  --env ALLOWED_HOSTS=localhost \
+  --env APP_BASE_URL=http://localhost:8000 \
   --env DATABASE_URL=sqlite:///db.sqlite3 \
   app
 ```
@@ -33,6 +33,8 @@ To run a management command, use the running container:
 ```sh
 docker exec --interactive --tty CONTAINER python manage.py createsuperuser
 ```
+
+To run it with PostgreSQL and Redis in one command, use [Docker Compose](compose.md).
 
 ## What happens at startup
 
@@ -56,7 +58,8 @@ configuration is unusable. The last line of the log says what to fix.
 ### Roles
 
 The role is the container's command. `web`, the default, runs Gunicorn. Arguments after
-it go to Gunicorn, as in `web --workers 3`. Add other roles to `ROLES` in
+it go to Gunicorn, as in `web --workers 3`. `runserver` runs Django's development server,
+for the [development stack](compose.md#development). Add other roles to `ROLES` in
 `config/entrypoint.py`.
 
 ### Startup hooks
@@ -68,7 +71,7 @@ arguments. They run on every start, so running one again must change nothing.
 ## The data volume
 
 `/data` holds what the app writes to disk: generated secret keys, and the database file
-if you use SQLite. Mount a volume there and back it up. Without one, both are lost when
+if you use SQLite. Mount a volume there and [back it up](backup.md). Without one, both are lost when
 the container is replaced.
 
 A new named volume belongs to `app` already. If you mount a host folder instead, give it
@@ -96,6 +99,10 @@ To replace `SECRET_KEY`, delete its file and restart. Do not delete
 `railway.json` builds this image and starts the entrypoint. Railway sets `PORT`, which
 Gunicorn uses.
 
+- Set `APP_BASE_URL` to the service's public address, such as
+  `https://NAME.up.railway.app`. See [base-url.md](base-url.md).
+- Set `CLIENT_IP_HEADER=X-Real-IP`, so that failed sign-ins are limited per visitor. See
+  [accounts.md](accounts.md).
 - With Railway's PostgreSQL, set `SECRET_KEY` and `FIELD_ENCRYPTION_KEY` as variables.
   No volume is needed.
 - With SQLite, attach a volume at `/data`. Railway's volumes belong to root, so also set
@@ -110,4 +117,5 @@ scripts/check.sh docker
 
 This builds the image and runs `scripts/smoke_test_image.sh`, as CI does. It starts the
 image on SQLite, replaces the container and checks that the data is still there. Then it
-starts two containers at once on PostgreSQL with Redis.
+starts two containers at once on PostgreSQL with Redis. It also tests the
+[Compose stacks](compose.md#testing-the-stack) and the [backups](backup.md).

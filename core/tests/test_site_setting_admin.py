@@ -151,10 +151,10 @@ def test_permissions_are_respected(client: Client) -> None:
     """Staff need a permission to see the list, and another to change it."""
     for url in (LIST_URL, f"{ADD_URL}SITE_NAME"):
         assert client.get(url)["Location"].startswith("/admin/login/")
-    member, _ = UserFactory.create()
+    member = UserFactory.create()
     client.force_login(member)
     assert client.get(LIST_URL)["Location"].startswith("/admin/login/")
-    user, _ = UserFactory.create(is_staff=True)
+    user = UserFactory.create(is_staff=True)
     client.force_login(user)
     assert client.get(LIST_URL).status_code == 403
     user.user_permissions.add(Permission.objects.get(codename="view_sitesetting"))

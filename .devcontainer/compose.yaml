@@ -11,10 +11,6 @@ services:
       # These win over .env.
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/app
       REDIS_URL: redis://redis:6379/0
-      # Codespaces serves the site at https://<codespace>-8000.app.github.dev, and
-      # can pass requests on with localhost as the host.
-      ALLOWED_HOSTS: localhost,127.0.0.1,.app.github.dev
-      CSRF_TRUSTED_ORIGINS: http://localhost:8000,https://localhost:8000,https://*.app.github.dev
     volumes:
       - ..:/workspace:cached
     depends_on:

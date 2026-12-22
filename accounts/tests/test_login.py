@@ -5,7 +5,7 @@ import secrets
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.tests.factories import UserFactory
+from accounts.tests.factories import DEFAULT_PASSWORD, UserFactory
 
 
 class LoginViewTests(TestCase):
@@ -18,15 +18,20 @@ class LoginViewTests(TestCase):
         self.assertTemplateUsed(response, "registration/login.html")
         self.assertContains(response, "Log In")
 
+    def test_login_page_shows_the_site_name(self) -> None:
+        """The page has the site's name, not the host that Django would show."""
+        response = self.client.get(reverse("login"))
+        self.assertContains(response, "Log In - Django Template")
+
     def test_login_successful(self) -> None:
         """Test that a user can log in with valid credentials."""
         # Create a user using the factory
-        user, password = UserFactory.create(username="login_user")
+        user = UserFactory.create(username="login_user")
 
         url = reverse("login")
         data = {
             "username": user.username,
-            "password": password,
+            "password": DEFAULT_PASSWORD,
         }
         response = self.client.post(url, data)
 
@@ -38,7 +43,7 @@ class LoginViewTests(TestCase):
 
     def test_login_failure(self) -> None:
         """Test that login fails with invalid credentials."""
-        user, _ = UserFactory.create(username="fail_user")
+        user = UserFactory.create(username="fail_user")
 
         url = reverse("login")
         data = {

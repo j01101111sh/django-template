@@ -57,6 +57,8 @@
                            class="btn btn-secondary hidden md:inline-flex">Log In</a>
                         <a href="{% url 'signup' %}"
                            class="btn btn-primary hidden md:inline-flex">Sign Up</a>
+                    {% else %}
+                        {% include "ui/account_menu.html#account_menu" %}
                     {% endif %}
                 </div>
             </div>
