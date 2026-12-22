@@ -1,0 +1,10 @@
+<p>
+    In the last 24 hours: <strong>{{ failed }}</strong> failed sign-in{{ failed|pluralize }} and
+    <strong>{{ lockouts }}</strong> lockout{{ lockouts|pluralize }}.
+</p>
+{% include "ui/data_table.html#data_table" with table=events_table only %}
+
+<p>
+    <a href="{% url 'admin:accounts_accountevent_changelist' %}"
+       class="link">See all account events</a>
+</p>

@@ -9,6 +9,7 @@ What changed for people who run or build on this project. The format follows
 
 ### Added
 
+- An operations dashboard for staff at `/ops/`, with panels that apps can add to.
 - In-app notifications, with an unread count in the header and a switch for each kind.
 - A self-hosting guide, a guide to starting a project, and a documentation site that can be
   published to GitHub Pages.

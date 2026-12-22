@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Operations | {{ site_name }}
+{% endblock title %}
+{% block content %}
+    <div class="flex flex-col gap-6">
+        <header class="flex flex-col gap-2">
+            <h1 class="text-3xl font-bold">Operations</h1>
+            <p class="max-w-prose text-ink-muted">Whether the site is healthy. Each panel refreshes by itself.</p>
+        </header>
+        {# A refresh returns only its own panel, so `panels` then holds just that one. #}
+        {% partialdef ops_panels inline %}
+            {% for item in panels %}
+                <section id="panel-{{ item.panel.slug }}"
+                         data-ops-panel
+                         aria-labelledby="panel-{{ item.panel.slug }}-title"
+                         hx-get="{% url 'ops_panel' item.panel.slug %}"
+                         hx-trigger="every {{ item.panel.refresh_seconds }}s"
+                         hx-swap="outerMorph"
+                         class="card flex flex-col gap-4">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                        <h2 id="panel-{{ item.panel.slug }}-title"
+                            class="text-xl font-semibold">{{ item.panel.title }}</h2>
+                        <p class="text-sm text-ink-muted">Updated {{ item.updated_at|date:"H:i:s" }} UTC</p>
+                    </div>
+                    {% if item.body is None %}
+                        <p class="font-medium text-danger">This panel could not be loaded. The log has the cause.</p>
+                    {% else %}
+                        {{ item.body }}
+                    {% endif %}
+                </section>
+            {% endfor %}
+        {% endpartialdef %}
+    </div>
+{% endblock content %}
