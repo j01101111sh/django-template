@@ -9,9 +9,9 @@ from django.forms import ValidationError
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
+from accounts.tests.factories import UserFactory
 from blog.admin import PostAdmin
 from blog.models import Post
-from config.tests.factories import UserFactory
 
 
 class BlogModelTests(TestCase):

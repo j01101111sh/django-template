@@ -8,6 +8,8 @@ from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
+from blog.services.authors import can_author_posts
+
 
 class Post(models.Model):
     """Model representing a blog post or site announcement."""
@@ -57,7 +59,7 @@ class Post(models.Model):
     @override
     def save(self, *args: Any, **kwargs: Any) -> None:
         """Save the post, ensuring the author is a staff member."""
-        if not self.author.is_staff:
+        if not can_author_posts(self.author):
             raise ValidationError(_("Only staff members can create posts."))
         super().save(*args, **kwargs)
 

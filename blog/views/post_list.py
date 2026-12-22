@@ -1,15 +1,12 @@
 """The announcement list page."""
 
-import logging
 from typing import override
 
-from django.contrib.auth.models import AbstractUser
 from django.db.models import QuerySet
 from django.views.generic import ListView
 
 from blog.models import Post
-
-logger = logging.getLogger(__name__)
+from blog.services.post_access import visible_posts
 
 
 class PostListView(ListView):
@@ -26,7 +23,4 @@ class PostListView(ListView):
     @override
     def get_queryset(self) -> QuerySet[Post]:
         """Return only published posts, unless the user is staff."""
-        user = self.request.user
-        if isinstance(user, AbstractUser) and user.is_staff:
-            return Post.objects.all()
-        return Post.objects.filter(is_published=True)
+        return visible_posts(self.request.user)

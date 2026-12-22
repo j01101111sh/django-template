@@ -5,13 +5,13 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", include("projname.urls")),
-    path("users/", include("users.urls")),
+    path("", include("core.urls")),
+    path("users/", include("accounts.urls")),
     path("blog/", include("blog.urls", namespace="blog")),
 ]
 
 # Custom Error Handlers
-handler400 = "projname.views.errors.bad_request"
-handler403 = "projname.views.errors.permission_denied"
-handler404 = "projname.views.errors.page_not_found"
-handler500 = "projname.views.errors.server_error"
+handler400 = "core.views.bad_request.bad_request"
+handler403 = "core.views.permission_denied.permission_denied"
+handler404 = "core.views.page_not_found.page_not_found"
+handler500 = "core.views.server_error.server_error"
