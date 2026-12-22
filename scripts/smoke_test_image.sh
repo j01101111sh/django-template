@@ -47,14 +47,14 @@ base_url() {
   echo "http://localhost:$(docker port "$prefix-$1" 8000/tcp | head -n 1 | sed 's/.*://')"
 }
 
-# expect_pages NAME: wait for the login page, then check a hashed static file.
+# expect_pages NAME: wait for the home page, then check its built stylesheet.
 expect_pages() {
   local url page asset
   url="$(base_url "$1")"
   for _ in $(seq 60); do
-    if page="$(curl --silent --fail --max-time 5 "$url/admin/login/")"; then
-      asset="$(grep -oE '/static/[^"]+\.[0-9a-f]{12}\.css' <<<"$page" | head -n 1)" ||
-        fail "$1: the login page links no hashed stylesheet"
+    if page="$(curl --silent --fail --max-time 5 "$url/")"; then
+      asset="$(grep -oE '/static/dist/[^"]+\.css' <<<"$page" | head -n 1)" ||
+        fail "$1: the home page links no built stylesheet"
       curl --silent --fail --head "$url$asset" | grep -qi '^cache-control:.*immutable' ||
         fail "$1: $asset is not served with long-lived cache headers"
       return

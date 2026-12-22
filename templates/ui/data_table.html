@@ -1,0 +1,58 @@
+{% comment %}
+A table from core.services.tables.build_table(), or its empty state when it has
+no rows. A wide table scrolls sideways inside its own box, so the page never does.
+
+Include with:
+  table   a core.services.tables.Table (required)
+  region  id of the element that sorting updates in place with htmx (optional).
+          The view must use HtmxPartialMixin with a partial that renders it.
+{% endcomment %}
+{% partialdef data_table %}
+    {% if table.rows %}
+        <div role="region"
+             aria-label="{{ table.caption }}"
+             tabindex="0"
+             class="overflow-x-auto rounded-lg border border-line bg-surface">
+            <table class="w-full border-collapse text-sm">
+                <caption class="sr-only">{{ table.caption }}</caption>
+                <thead class="bg-surface-muted">
+                    <tr>
+                        {% for column in table.columns %}
+                            <th scope="col"
+                                {% if column.sort_direction %}aria-sort="{{ column.sort_direction }}"{% endif %}
+                                class="font-semibold whitespace-nowrap {% if not column.sort_href %}px-4 py-2{% endif %} {% if column.numeric %}text-right{% else %}text-left{% endif %}">
+                                {% if column.sort_href %}
+                                    <a href="{{ column.sort_href }}"
+                                       {% if region %}id="{{ region }}-sort-{{ forloop.counter }}" hx-boost="true" hx-target="#{{ region }}" hx-swap="outerHTML"{% endif %}
+                                       class="inline-flex min-h-tap items-center gap-1 px-4 underline decoration-dotted underline-offset-4 hover:decoration-solid">
+                                        {{ column.label }}
+                                        {% if column.sort_direction == "ascending" %}
+                                            <span aria-hidden="true">▲</span>
+                                        {% elif column.sort_direction == "descending" %}
+                                            <span aria-hidden="true">▼</span>
+                                        {% endif %}
+                                    </a>
+                                {% else %}
+                                    {{ column.label }}
+                                {% endif %}
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in table.rows %}
+                        <tr class="border-t border-line">
+                            {% for cell in row %}
+                                <td class="px-4 py-3 {% if cell.numeric %}text-right whitespace-nowrap tabular-nums{% else %}text-left{% endif %}">
+                                    {{ cell.value }}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        {% include "ui/empty_state.html#empty_state" with empty_title=table.empty_title empty_message=table.empty_message only %}
+    {% endif %}
+{% endpartialdef %}

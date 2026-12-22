@@ -13,7 +13,7 @@ PIP_AUDIT_VERSION=2.10.1
 
 DEFAULT_STEPS=(
   lock ruff format types pre-commit django migrations config-reference
-  requirements deploy audit pytest
+  requirements deploy audit frontend pytest
 )
 ALL_STEPS=("${DEFAULT_STEPS[@]}" docker)
 
@@ -73,6 +73,11 @@ check_audit() {
     --no-deps --disable-pip
 }
 
+check_frontend() {
+  [[ -d node_modules ]] || npm ci || return 1
+  npm run typecheck && npm run build
+}
+
 run_step() {
   case "$1" in
     lock) uv lock --check ;;
@@ -86,6 +91,7 @@ run_step() {
     requirements) check_requirements ;;
     deploy) check_deploy ;;
     audit) check_audit ;;
+    frontend) check_frontend ;;
     pytest) uv run pytest -q -n auto ;;
     docker) docker build --tag app:check . && scripts/smoke_test_image.sh app:check ;;
   esac

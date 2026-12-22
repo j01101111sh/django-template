@@ -44,6 +44,20 @@ jobs:
       - run: uv sync --locked
       - run: uv run ty check --output-format github
 
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
   pytest:
     name: pytest (${{ matrix.database }})
     runs-on: ubuntu-latest

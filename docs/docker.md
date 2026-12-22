@@ -2,7 +2,8 @@
 
 The `Dockerfile` builds one image for production. It runs as the unprivileged user
 `app` (uid and gid 10001), and holds no uv, compiler or Node. Its dependencies come from
-`uv.lock`, and its static files are collected during the build.
+`uv.lock` and `package-lock.json`. The [front end](frontend.md) is built, and the static
+files collected, during the build.
 
 ## Running it
 

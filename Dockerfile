@@ -1,14 +1,27 @@
 # syntax=docker/dockerfile:1
 
-# See docs/docker.md. Stages: `python` installs the locked dependencies into a
-# virtualenv, and `runtime` copies only that result, so uv and its cache never reach
-# the final image.
+# See docs/docker.md. Stages: `frontend` builds the scripts and styles, `python`
+# installs the locked dependencies into a virtualenv, and `runtime` copies only those
+# two results, so Node, uv and their caches never reach the final image.
 
 # Image tags are written out, not passed as build arguments, so Dependabot updates them.
 FROM ghcr.io/astral-sh/uv:0.11.32 AS uv
 
 # Keep the version in step with .python-version.
 FROM python:3.14-slim-trixie AS base
+
+
+# --- frontend: scripts and styles in static/dist ------------------------------
+FROM node:24-slim AS frontend
+
+WORKDIR /src
+
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+# Tailwind scans the templates for class names, so the whole project is copied.
+COPY . .
+RUN npm run build
 
 
 # --- python: locked runtime dependencies in /opt/venv ------------------------
@@ -51,6 +64,7 @@ WORKDIR /code
 COPY --from=python /opt/venv /opt/venv
 # Owned by root, so the running app cannot change its own code.
 COPY . .
+COPY --from=frontend /src/static/dist static/dist
 
 # The production settings refuse to load without their required variables, so this
 # one command gets placeholders. It connects to no database.

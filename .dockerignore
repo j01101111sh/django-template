@@ -33,6 +33,7 @@ htmlcov
 
 # Build output, made again inside the image
 node_modules
+static/dist
 staticfiles
 
 # Docker files themselves
