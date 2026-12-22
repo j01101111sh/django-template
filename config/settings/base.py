@@ -18,6 +18,7 @@ from config.log_config import (
     parse_level,
     parse_logger_levels,
 )
+from config.runtime_settings import register_runtime_settings
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -49,11 +50,16 @@ CSRF_TRUSTED_ORIGINS = env.get_list(
     "such as form posts.",
 )
 
-# The product's display name lives here only; no code or module names it.
-SITE_NAME = env.get_str(
-    "SITE_NAME",
-    default="Django Template",
-    description="Display name shown in page titles, the navigation bar and the footer.",
+# Settings staff can change in the admin. Read them with
+# core.services.runtime_settings, not from here. See docs/runtime-settings.md.
+register_runtime_settings(env)
+
+FIELD_ENCRYPTION_KEY = env.get_str(
+    "FIELD_ENCRYPTION_KEY",
+    default="",
+    description="Fernet key that encrypts secret runtime settings in the database. "
+    "Needed only to save one. Saved secrets are unreadable without it.",
+    secret=True,
 )
 
 # Application definition
@@ -78,6 +84,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     # WhiteNoise's documentation asks for it directly after SecurityMiddleware.
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "core.middleware.FeatureGateMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",

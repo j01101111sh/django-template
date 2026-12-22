@@ -32,6 +32,28 @@ class EnvTests(SimpleTestCase):
         with self.assertRaisesMessage(ImproperlyConfigured, "FLAG is invalid"):
             env.get_bool("FLAG", default=False, description="d")
 
+    def test_custom_parser_is_used_and_a_bad_secret_is_not_repeated(self) -> None:
+        """``get_parsed`` reports what the parser says, without a secret's value."""
+        env = Env({"KEY": "hunter2"})
+
+        def reject(raw: str) -> str:
+            """Accept nothing."""
+            raise ValueError("expected something else")
+
+        with self.assertRaisesMessage(
+            ImproperlyConfigured,
+            "KEY is invalid: expected something else",
+        ) as caught:
+            env.get_parsed(
+                "KEY",
+                parser=reject,
+                type_name="str",
+                default="",
+                description="d",
+                secret=True,
+            )
+        assert "hunter2" not in str(caught.exception)
+
     def test_registering_twice_is_an_error(self) -> None:
         """A variable has one type, default and description."""
         env = Env({})

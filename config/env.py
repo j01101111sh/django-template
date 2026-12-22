@@ -150,9 +150,32 @@ class Env:
         )
         return self._read(var, parse_list, list(default))
 
+    def get_parsed[T](
+        self,
+        name: str,
+        *,
+        parser: Callable[[str], T],
+        type_name: str,
+        default: T,
+        description: str,
+        secret: bool = False,
+    ) -> T:
+        """Read and register a variable that has a parser of its own.
+
+        ``parser`` raises ``ValueError`` for text it does not accept.
+        """
+        var = EnvVar(
+            name=name,
+            type_name=type_name,
+            default=default,
+            description=description,
+            secret=secret,
+        )
+        return self._read(var, parser, default)
+
     def secret_values(self) -> list[str]:
         """Return the value of every secret variable that is set, for redaction."""
-        values = (self._raw(var.name) for var in self._registry.values() if var.secret)
+        values = (self.raw(var.name) for var in self._registry.values() if var.secret)
         return [value.strip() for value in values if value is not None]
 
     def missing_required(self, *, production: bool) -> list[EnvVar]:
@@ -164,8 +187,8 @@ class Env:
             var
             for var in self._registry.values()
             if (var.required_everywhere or (production and var.required_in_prod))
-            and self._raw(var.name) is None
-            and (var.alternative is None or self._raw(var.alternative) is None)
+            and self.raw(var.name) is None
+            and (var.alternative is None or self.raw(var.alternative) is None)
         ]
 
     def check_required(self, *, production: bool) -> None:
@@ -178,7 +201,7 @@ class Env:
                 " ".join([f"Missing required environment variables: {names}.", *hints]),
             )
 
-    def _raw(self, name: str) -> str | None:
+    def raw(self, name: str) -> str | None:
         """Return the raw value of ``name``, treating a blank value as unset."""
         value = self._environ.get(name)
         if value is None or not value.strip():
@@ -190,14 +213,15 @@ class Env:
         if var.name in self._registry:
             raise ValueError(f"Environment variable {var.name} is registered twice")
         self._registry[var.name] = var
-        raw = self._raw(var.name)
+        raw = self.raw(var.name)
         if raw is None:
             return default
         try:
             return parser(raw)
         except ValueError as exc:
+            got = "" if var.secret else f" (got {raw!r})"
             raise ImproperlyConfigured(
-                f"Environment variable {var.name} is invalid: {exc} (got {raw!r})",
+                f"Environment variable {var.name} is invalid: {exc}{got}",
             ) from None
 
 
