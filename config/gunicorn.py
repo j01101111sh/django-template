@@ -12,7 +12,7 @@ logconfig_dict = settings.LOGGING
 
 # [::] accepts IPv4 too, and some hosts' private networks use only IPv6. Kernels with
 # IPv6 turned off need the IPv4 address.
-_host = "[::]" if socket.has_dualstack_ipv6() else "0.0.0.0"
+_host = "[::]" if socket.has_dualstack_ipv6() else "0.0.0.0"  # nosec B104  # a container port is private until published
 bind = f"{_host}:{settings.PORT}"
 
 # The socket for Gunicorn's gunicornc tool would go in the home directory, which the
