@@ -25,7 +25,7 @@ front end build and a Docker image. Projects start from it, so keep it general.
 | --- | --- |
 | `./dev_setup.sh` | install everything, migrate and add development data |
 | `scripts/dev.sh` | run the site and the front end watcher |
-| `scripts/check.sh` | every check CI runs, except `docker`; run it before pushing |
+| `scripts/check.sh` | every check CI runs, except `docker` and `e2e`; run it before pushing |
 | `scripts/check.sh ruff format types` | only the named steps, listed in `docs/ci.md` |
 | `uv run pytest -q --tb=short --no-cov <path>` | some of the tests; a full run enforces coverage minimums |
 | `uv add <package>` | add a dependency; justify it in the pull request |

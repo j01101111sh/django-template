@@ -183,3 +183,44 @@ jobs:
         run: scripts/smoke_test_compose.sh
       - name: Back up and restore PostgreSQL
         run: scripts/check_backup.sh
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The pull request's merge commit and main, to list the changed files.
+          fetch-depth: 2
+      # The steps are skipped, not the job, so that a failure here fails the check.
+      - name: Look for changes other than documentation
+        id: changes
+        run: |
+          app=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            files="$(git diff --name-only HEAD^1 HEAD)"
+            grep -qvE '^docs/|\.md$' <<<"$files" || app=false
+          fi
+          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@v7
+        if: steps.changes.outputs.app == 'true'
+        with:
+          enable-cache: true
+      - if: steps.changes.outputs.app == 'true'
+        run: uv sync --locked
+      - if: steps.changes.outputs.app == 'true'
+        run: uv run playwright install --with-deps --only-shell chromium
+      - if: steps.changes.outputs.app == 'true'
+        run: docker build --tag app:ci .
+      - name: Run the browser tests
+        if: steps.changes.outputs.app == 'true'
+        run: scripts/e2e.sh app:ci
+      - name: Upload the logs and the screenshots of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results
+          path: e2e-results/
+          if-no-files-found: ignore
+          retention-days: 7

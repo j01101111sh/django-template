@@ -8,6 +8,8 @@ The tests use the database and cache that your environment or `.env` configures,
 separate test database. CI runs them twice: on PostgreSQL with Redis, and on SQLite
 without. [ci.md](ci.md#running-the-checks-locally) shows how to do the same.
 
+The [browser tests](e2e.md) are separate, because they need a built image.
+
 Useful options while you work:
 
 | Command | Use |
