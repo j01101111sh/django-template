@@ -1,18 +1,12 @@
 """The announcement model."""
 
-from typing import TYPE_CHECKING, Any, ClassVar, override
+from typing import Any, ClassVar, override
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-
-if TYPE_CHECKING:
-    # This explicit type hint fixes the [no-any-return] error
-    # by telling mypy that objects returns Post instances.
-    class PostManager(models.Manager["Post"]):
-        """Manager typed to return ``Post`` instances."""
 
 
 class Post(models.Model):
@@ -48,9 +42,6 @@ class Post(models.Model):
         help_text=_("The date and time when the post was last updated."),
     )
 
-    if TYPE_CHECKING:
-        objects: PostManager
-
     class Meta:
         """Newest announcements first."""
 
@@ -58,6 +49,7 @@ class Post(models.Model):
         verbose_name = _("Announcement")
         verbose_name_plural = _("Announcements")
 
+    @override
     def __str__(self) -> str:
         """Return the title."""
         return self.title

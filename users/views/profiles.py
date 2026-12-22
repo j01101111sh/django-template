@@ -5,12 +5,13 @@ from typing import Any, override
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
-from django.forms import ModelForm
+from django.forms import BaseModelForm
 from django.http import HttpResponse
 from django.urls import reverse_lazy
 from django.views.generic import DetailView, UpdateView
 
 from users.forms import CustomUserChangeForm
+from users.models import CustomUser
 
 User = get_user_model()
 
@@ -28,7 +29,8 @@ class UserUpdateView(LoginRequiredMixin, UpdateView):
         """Return the current user, ignoring any URL parameters."""
         return self.request.user
 
-    def form_valid(self, form: ModelForm) -> HttpResponse:
+    @override
+    def form_valid(self, form: BaseModelForm[CustomUser]) -> HttpResponse:
         """Save the profile and show a success message."""
         from django.contrib import messages
 
