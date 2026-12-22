@@ -57,6 +57,11 @@ RUN apt-get remove --purge -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+# Is the web process up? Migrations run before it starts, hence the start period.
+# See docs/health.md.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD ["python", "/code/scripts/healthcheck.py"]
+
 # Run the Django project via the runtime script
 # when the container starts
 CMD ./paracord_runner.sh
