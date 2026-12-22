@@ -1,16 +1,10 @@
-from typing import TYPE_CHECKING, Any
+from typing import Any, override
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-
-if TYPE_CHECKING:
-    # This explicit type hint fixes the [no-any-return] error
-    # by telling mypy that objects returns Post instances.
-    class PostManager(models.Manager["Post"]):
-        pass
 
 
 class Post(models.Model):
@@ -48,17 +42,16 @@ class Post(models.Model):
         help_text=_("The date and time when the post was last updated."),
     )
 
-    if TYPE_CHECKING:
-        objects: PostManager
-
     class Meta:
         ordering = ["-created_at"]
         verbose_name = _("Announcement")
         verbose_name_plural = _("Announcements")
 
+    @override
     def __str__(self) -> str:
         return self.title
 
+    @override
     def save(self, *args: Any, **kwargs: Any) -> None:
         """
         Save the post, ensuring the author is a staff member.

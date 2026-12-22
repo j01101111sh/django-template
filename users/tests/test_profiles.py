@@ -1,3 +1,5 @@
+from typing import override
+
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
 from django.test import TestCase
@@ -9,6 +11,7 @@ User = get_user_model()
 
 
 class ProfileEditViewTests(TestCase):
+    @override
     def setUp(self) -> None:
         self.user, self.password = UserFactory.create()
         self.url = reverse("profile_edit")
@@ -82,6 +85,7 @@ class ProfileEditViewTests(TestCase):
 
 
 class UserDetailViewTests(TestCase):
+    @override
     def setUp(self) -> None:
         self.user, self.password = UserFactory.create(
             bio="Sample bio",

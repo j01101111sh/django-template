@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, override
 
 from django.contrib import admin
 from django.contrib.auth import get_user_model
@@ -11,7 +11,7 @@ User = get_user_model()
 
 
 @admin.register(Post)
-class PostAdmin(admin.ModelAdmin):
+class PostAdmin(admin.ModelAdmin):  # ty: ignore[missing-type-argument]  # not subscriptable at runtime
     """
     Admin configuration for managing blog posts.
     """
@@ -22,6 +22,7 @@ class PostAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("title",)}
     date_hierarchy = "created_at"
 
+    @override
     def formfield_for_foreignkey(
         self,
         db_field: models.ForeignKey[Any],

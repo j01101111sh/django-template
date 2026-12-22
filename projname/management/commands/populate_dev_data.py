@@ -1,5 +1,5 @@
 import logging
-from typing import Any
+from typing import Any, override
 
 from django.core.management.base import BaseCommand
 
@@ -14,6 +14,7 @@ class Command(BaseCommand):
 
     help = "Generates all development data"
 
+    @override
     def handle(self, *args: Any, **options: Any) -> None:
         """
         Executes the data generation process by calling sub-commands.

@@ -72,12 +72,22 @@ repos:
         entry: uv run bandit
         language: system
         types: [python]
-      - id: mypy
-        name: mypy
-        entry: uv run mypy --strict .
+      - id: ty
+        name: ty
+        entry: uv run ty check
         language: system
         types: [python]
         pass_filenames: false
+      - id: suppression-reason
+        # A suppression must end with its own `# reason` comment, for example
+        # `# ty: ignore[invalid-assignment]  # django-types lacks this overload`.
+        # ty itself rejects one that does not name its rule (blanket-ignore-comment).
+        name: suppressions give a reason
+        entry: '#\s*(ty:\s*ignore|type:\s*ignore)\b[^#]*$'
+        language: pygrep
+        types: [python]
+        # The hook's own tests hold sample suppressions as data.
+        exclude: ^config/tests/test_tooling_config\.py$
       - id: uv
         name: uv
         entry: uv sync

@@ -43,7 +43,7 @@ def _format_required(var: EnvVar) -> str:
     """Return whether production requires the variable."""
     if not var.required_in_prod:
         return "no"
-    if var.alternative:
+    if var.alternative is not None:
         return f"yes, unless `{var.alternative}` is set"
     return "yes"
 

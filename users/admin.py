@@ -18,9 +18,11 @@ class CustomUserAdmin(UserAdmin):
         "is_test_user",
     ]
 
-    fieldsets = list(UserAdmin.fieldsets or []) + [
+    fieldsets = [
+        *(UserAdmin.fieldsets or []),
         (None, {"fields": ("bio", "location", "website", "is_test_user")}),
     ]
-    add_fieldsets = list(UserAdmin.add_fieldsets or []) + [
+    add_fieldsets = [
+        *(UserAdmin.add_fieldsets or []),
         (None, {"fields": ("bio", "location", "website", "is_test_user")}),
     ]

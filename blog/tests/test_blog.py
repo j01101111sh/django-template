@@ -1,4 +1,4 @@
-from typing import Any, cast
+from typing import override
 
 from django.contrib.admin.sites import AdminSite
 from django.db import models
@@ -12,6 +12,7 @@ from config.tests.factories import UserFactory
 
 
 class BlogModelTests(TestCase):
+    @override
     def setUp(self) -> None:
         # Create a staff user for authoring posts
         self.user, _ = UserFactory.create(is_staff=True)
@@ -46,6 +47,7 @@ class BlogModelTests(TestCase):
 
 
 class BlogViewTests(TestCase):
+    @override
     def setUp(self) -> None:
         self.user, _ = UserFactory.create()
         self.staff_user, _ = UserFactory.create(is_staff=True)
@@ -238,6 +240,7 @@ class BlogViewTests(TestCase):
 
 
 class BlogAdminTests(TestCase):
+    @override
     def setUp(self) -> None:
         self.site = AdminSite()
         self.staff_user, _ = UserFactory.create(is_staff=True, username="staff_user")
@@ -260,14 +263,10 @@ class BlogAdminTests(TestCase):
         if not isinstance(db_field, models.ForeignKey):
             self.fail("Author field is not a ForeignKey")
 
-        # Mypy fix: Cast the specific ForeignKey type to a generic ForeignKey
-        # to satisfy the method signature expecting ForeignKey[Any].
-        db_field_generic = cast(models.ForeignKey[Any], db_field)
-
         # Call the method and capture the returned form field.
         # We cannot check kwargs side-effects because unpacking (**kwargs) passes values,
         # not the reference to the dict itself.
-        form_field = model_admin.formfield_for_foreignkey(db_field_generic, request)
+        form_field = model_admin.formfield_for_foreignkey(db_field, request)
 
         # Ensure a field was returned
         self.assertIsNotNone(form_field)
