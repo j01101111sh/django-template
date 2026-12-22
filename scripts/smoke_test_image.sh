@@ -66,6 +66,16 @@ expect_pages() {
   fail "$1: no page after 60 seconds"
 }
 
+# expect_healthy NAME: wait for the image's HEALTHCHECK to pass.
+expect_healthy() {
+  for _ in $(seq 45); do
+    [[ "$(docker inspect --format '{{.State.Health.Status}}' "$prefix-$1")" != healthy ]] ||
+      return 0
+    sleep 1
+  done
+  fail "$1: not healthy after 45 seconds"
+}
+
 echo "The image is unprivileged and has no build tools"
 docker run --rm --entrypoint sh "$image" -c '
   [ "$(id -u)" -ne 0 ] || { echo "runs as root"; exit 1; }
@@ -78,6 +88,7 @@ echo "SQLite without Redis: the database and keys outlive the container"
 sqlite=(--volume "$volume:/data" --env DATABASE_URL=sqlite:///db.sqlite3)
 start_app sqlite "${sqlite[@]}"
 expect_pages sqlite
+expect_healthy sqlite
 docker exec "$prefix-sqlite" sh -c 'test -s /data/db.sqlite3 && test -s /data/field_encryption_key' ||
   fail "the database or the encryption key is not in /data"
 docker exec "$prefix-sqlite" python manage.py check ||

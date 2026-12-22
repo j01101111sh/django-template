@@ -91,6 +91,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     # First, so that every log line of a request has its ID and the full duration.
     "core.middleware.RequestIdMiddleware",
+    # Before host validation, sessions and authentication, so probes skip them all.
+    "core.middleware.HealthCheckMiddleware",
     "core.middleware.RequestSummaryMiddleware",
     "django.middleware.security.SecurityMiddleware",
     # WhiteNoise's documentation asks for it directly after SecurityMiddleware.

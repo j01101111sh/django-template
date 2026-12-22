@@ -81,5 +81,10 @@ USER app
 
 EXPOSE 8000
 
+# Is the web process up? The start period covers the wait for the database and the
+# migrations. See docs/health.md.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
+    CMD ["python", "/code/scripts/healthcheck.py"]
+
 ENTRYPOINT ["python", "-m", "config.entrypoint"]
 CMD ["web"]
