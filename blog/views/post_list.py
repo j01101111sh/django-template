@@ -1,3 +1,5 @@
+"""The announcement list page."""
+
 import logging
 
 from django.db.models import QuerySet
@@ -9,8 +11,8 @@ logger = logging.getLogger(__name__)
 
 
 class PostListView(ListView):
-    """
-    View to list all published site announcements.
+    """View to list all published site announcements.
+
     Ordered by creation date (descending).
     """
 
@@ -20,9 +22,7 @@ class PostListView(ListView):
     paginate_by = 5
 
     def get_queryset(self) -> QuerySet[Post]:
-        """
-        Return only published posts, unless the user is staff.
-        """
+        """Return only published posts, unless the user is staff."""
         if self.request.user.is_staff:
             return Post.objects.all()
         return Post.objects.filter(is_published=True)

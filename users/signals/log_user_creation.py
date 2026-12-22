@@ -1,5 +1,6 @@
+"""Signal receiver that logs new users."""
+
 import logging
-from typing import Any
 
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -14,7 +15,7 @@ def log_user_creation(
     sender: type[CustomUser],
     instance: CustomUser,
     created: bool,
-    **kwargs: Any,
+    **kwargs: object,
 ) -> None:
     """Log a message whenever a new user is created."""
     if created:
