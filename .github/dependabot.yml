@@ -39,12 +39,13 @@ updates:
         exclude-patterns: [python, node]
 
   - package-ecosystem: docker-compose
-    directory: /.devcontainer
+    directories: [/, /.devcontainer]
     schedule:
       interval: weekly
     groups:
       compose-minor-and-patch:
         update-types: [minor, patch]
+        exclude-patterns: [node]
 
   # Features in devcontainer.json. There are none yet. The dev container's images are
   # covered by the two entries above.

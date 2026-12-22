@@ -62,6 +62,13 @@ check_frontend() {
   npm run typecheck && npm run build
 }
 
+check_docker() {
+  docker build --tag app:check . &&
+    scripts/smoke_test_image.sh app:check &&
+    scripts/smoke_test_compose.sh &&
+    scripts/check_backup.sh
+}
+
 run_step() {
   case "$1" in
     lock) uv lock --check ;;
@@ -76,7 +83,7 @@ run_step() {
     audit) check_audit ;;
     frontend) check_frontend ;;
     pytest) uv run pytest -q -n auto ;;
-    docker) docker build --tag app:check . && scripts/smoke_test_image.sh app:check ;;
+    docker) check_docker ;;
   esac
 }
 

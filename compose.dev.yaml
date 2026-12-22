@@ -1,0 +1,40 @@
+# Development override. It mounts the checkout, runs Django's development server, and
+# rebuilds the front end when a source changes:
+#
+#   docker compose -f compose.yaml -f compose.dev.yaml up --build
+#
+# See docs/compose.md.
+
+services:
+  web:
+    # The entrypoint still waits for the database and migrates first.
+    command: runserver
+    restart: "no"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+    volumes:
+      - .:/code
+
+  frontend:
+    # Keep the version in step with .nvmrc.
+    image: node:26-slim
+    working_dir: /src
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && exec npm run dev"]
+    init: true
+    volumes:
+      - .:/src
+      # The packages hold Linux binaries, so they stay apart from the host's.
+      - frontend-node-modules:/src/node_modules
+
+  # Reachable from this machine only, at the addresses in .env.example, so that
+  # `uv run pytest` works outside the containers.
+  postgres:
+    ports:
+      - 127.0.0.1:${DEV_POSTGRES_PORT:-5432}:5432
+
+  redis:
+    ports:
+      - 127.0.0.1:${DEV_REDIS_PORT:-6379}:6379
+
+volumes:
+  frontend-node-modules:

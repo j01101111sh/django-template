@@ -26,11 +26,14 @@ def test_python_version_matches_the_project(dockerfile: str, image: str) -> None
     assert f"\nFROM {image.format(version=version)}" in f"\n{text}"
 
 
-@pytest.mark.parametrize("dockerfile", ["Dockerfile", ".devcontainer/Dockerfile"])
-def test_node_version_matches_the_project(dockerfile: str) -> None:
-    """Both images use the Node version that ``.nvmrc`` pins and CI uses."""
+@pytest.mark.parametrize(
+    "path",
+    ["Dockerfile", ".devcontainer/Dockerfile", "compose.dev.yaml"],
+)
+def test_node_version_matches_the_project(path: str) -> None:
+    """Every image uses the Node version that ``.nvmrc`` pins and CI uses."""
     version = (BASE_DIR / ".nvmrc").read_text(encoding="utf-8").strip()
-    text = (BASE_DIR / dockerfile).read_text(encoding="utf-8")
+    text = (BASE_DIR / path).read_text(encoding="utf-8")
     assert set(re.findall(r"\bnode:(\d+)", text)) == {version}
 
 
