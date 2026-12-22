@@ -24,9 +24,12 @@ nh3==0.3.5
 packaging==26.4
     # via gunicorn
 psycopg==3.3.4
+    # via django-template
 psycopg-binary==3.3.4 ; implementation_name != 'pypy'
     # via psycopg
 python-dotenv==1.2.2
+    # via django-template
+redis==8.2.1
     # via django-template
 sqlparse==0.6.1
     # via django

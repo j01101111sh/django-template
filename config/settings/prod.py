@@ -17,4 +17,4 @@ STORAGES = {
 }
 
 # Fail at startup, naming every missing variable, rather than run on dev defaults.
-env.check_required()
+env.check_required(production=True)

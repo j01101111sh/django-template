@@ -24,6 +24,10 @@ class EnvVar:
     default: object
     description: str
     required_in_prod: bool = False
+    # Needed in development and tests too, not only in production.
+    required_everywhere: bool = False
+    # How to fix it, added to the error when the variable is missing.
+    hint: str = ""
     # Setting this other variable instead also satisfies the requirement.
     alternative: str | None = None
     secret: bool = False
@@ -73,6 +77,8 @@ class Env:
         default: str,
         description: str,
         required_in_prod: bool = False,
+        required_everywhere: bool = False,
+        hint: str = "",
         alternative: str | None = None,
         secret: bool = False,
     ) -> str:
@@ -83,6 +89,8 @@ class Env:
             default=default,
             description=description,
             required_in_prod=required_in_prod,
+            required_everywhere=required_everywhere,
+            hint=hint,
             alternative=alternative,
             secret=secret,
         )
@@ -142,22 +150,27 @@ class Env:
         )
         return self._read(var, parse_list, list(default))
 
-    def missing_required(self) -> list[str]:
-        """Return the names of prod-required variables that are unset or empty."""
+    def missing_required(self, *, production: bool) -> list[EnvVar]:
+        """Return the required variables that are unset or empty.
+
+        Outside ``production`` only those marked ``required_everywhere`` count.
+        """
         return [
-            var.name
+            var
             for var in self._registry.values()
-            if var.required_in_prod
+            if (var.required_everywhere or (production and var.required_in_prod))
             and self._raw(var.name) is None
             and (var.alternative is None or self._raw(var.alternative) is None)
         ]
 
-    def check_required(self) -> None:
+    def check_required(self, *, production: bool) -> None:
         """Raise ``ImproperlyConfigured`` naming every missing required variable."""
-        missing = self.missing_required()
+        missing = self.missing_required(production=production)
         if missing:
+            names = ", ".join(var.name for var in missing)
+            hints = [var.hint for var in missing if var.hint]
             raise ImproperlyConfigured(
-                f"Missing required environment variables: {', '.join(missing)}",
+                " ".join([f"Missing required environment variables: {names}.", *hints]),
             )
 
     def _raw(self, name: str) -> str | None:

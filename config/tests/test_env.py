@@ -47,9 +47,26 @@ class EnvTests(SimpleTestCase):
         env.get_str("OPTIONAL", default="", description="d")
         with self.assertRaisesMessage(
             ImproperlyConfigured,
-            "Missing required environment variables: BLANK, ABSENT",
+            "Missing required environment variables: BLANK, ABSENT.",
         ):
-            env.check_required()
+            env.check_required(production=True)
+        env.check_required(production=False)
+
+    def test_variable_required_everywhere_gives_its_hint(self) -> None:
+        """Development also stops, and the message says how to fix it."""
+        env = Env({})
+        env.get_str(
+            "URL",
+            default="",
+            description="d",
+            required_everywhere=True,
+            hint="Set URL to this or that.",
+        )
+        with self.assertRaisesMessage(
+            ImproperlyConfigured,
+            "Missing required environment variables: URL. Set URL to this or that.",
+        ):
+            env.check_required(production=False)
 
     def test_alternative_satisfies_a_requirement(self) -> None:
         """A required variable may be replaced by its named alternative."""
@@ -61,4 +78,4 @@ class EnvTests(SimpleTestCase):
             required_in_prod=True,
             alternative="OTHER",
         )
-        env.check_required()
+        env.check_required(production=True)

@@ -10,8 +10,8 @@ always finish.
 | --- | --- | --- |
 | `ruff` | `ruff check` and `ruff format --check` on the whole repository | yes |
 | `types` | the strict type check | yes |
-| `pytest (postgres)` | Django's system, migration and configuration reference checks, `collectstatic` with the production settings, then the tests, on PostgreSQL | yes |
-| `pytest (sqlite)` | the same on SQLite, with no database service | yes |
+| `pytest (postgres)` | Django's system, migration and configuration reference checks, `collectstatic` with the production settings, then the tests, on PostgreSQL with Redis | yes |
+| `pytest (sqlite)` | the same on SQLite without Redis | yes |
 | `pre-commit` | every other pre-commit hook on all files | yes |
 | `docker` | checks that `requirements.txt` matches `uv.lock`, then builds the image | yes |
 | `security` | `check --deploy` on the production settings, and `pip-audit` on the runtime dependencies | no |
@@ -63,11 +63,12 @@ scripts/check.sh ruff format types
 | `requirements` | `docker` |
 | `docker` | `docker`; runs only when named |
 
-The tests use the database your environment or `.env` configures, which is SQLite
-when nothing is set. To run them on PostgreSQL, install the driver and point
-`DATABASE_URL` at a server whose user may create databases:
+The Django and test steps use the database and cache your environment or `.env`
+configures, and fail when no database is set. To run the tests the way each CI job
+does, with a PostgreSQL user who may create databases:
 
 ```sh
-uv sync --group prod
-DATABASE_URL=postgres://user:password@localhost:5432/name scripts/check.sh pytest
+DATABASE_URL=postgres://user:password@localhost:5432/name \
+  REDIS_URL=redis://localhost:6379/0 scripts/check.sh pytest
+DATABASE_URL=sqlite:///db.sqlite3 REDIS_URL= scripts/check.sh pytest
 ```

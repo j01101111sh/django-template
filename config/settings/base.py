@@ -8,9 +8,9 @@ which registers it for the configuration reference. The environment modules
 from pathlib import Path
 from typing import Any
 
-import dj_database_url
 from dotenv import load_dotenv
 
+from config.database import DATABASE_CHOICES, cache_from_url, database_from_url
 from config.env import env
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -98,13 +98,14 @@ TEMPLATES: list[dict[str, Any]] = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Database
+# Database: PostgreSQL by default, or SQLite. See docs/database-and-cache.md.
 DATABASE_URL = env.get_str(
     "DATABASE_URL",
     default="",
-    description="Database connection URL, such as postgres://user:password@host:5432/name. "
-    "Wins over the PG* variables. With neither set, development and tests use SQLite.",
-    required_in_prod=True,
+    description="Database connection URL: postgres://user:password@host:5432/name for "
+    "PostgreSQL, or sqlite:///db.sqlite3 for SQLite. Wins over the PG* variables.",
+    required_everywhere=True,
+    hint=DATABASE_CHOICES,
     alternative="PGDATABASE",
     secret=True,
 )
@@ -124,13 +125,11 @@ PGPASSWORD = env.get_str(
 PGHOST = env.get_str("PGHOST", default="", description="PostgreSQL host.")
 PGPORT = env.get_int("PGPORT", default=5432, description="PostgreSQL port.")
 
+# With neither set this stays empty, and the environment modules stop startup through
+# env.check_required, which can then name every missing variable at once.
 DATABASES: dict[str, Any] = {}
 if DATABASE_URL:
-    DATABASES["default"] = dj_database_url.parse(
-        DATABASE_URL,
-        conn_max_age=600,
-        conn_health_checks=True,
-    )
+    DATABASES["default"] = database_from_url(DATABASE_URL, base_dir=BASE_DIR)
 elif PGDATABASE:
     DATABASES["default"] = {
         "ENGINE": "django.db.backends.postgresql",
@@ -139,11 +138,6 @@ elif PGDATABASE:
         "PASSWORD": PGPASSWORD,
         "HOST": PGHOST,
         "PORT": PGPORT,
-    }
-else:
-    DATABASES["default"] = {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
     }
 
 # Password validation
@@ -290,10 +284,12 @@ ADMIN_URL = env.get_str(
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
-# Caching
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
-        "LOCATION": "my_cache_table",  # The name of the table in the database
-    },
-}
+# Caching: Redis by default, or a database table. See docs/database-and-cache.md.
+REDIS_URL = env.get_str(
+    "REDIS_URL",
+    default="",
+    description="Redis connection URL for the cache, such as redis://host:6379/0. "
+    "When empty, the cache is a database table.",
+    secret=True,
+)
+CACHES = {"default": cache_from_url(REDIS_URL)}

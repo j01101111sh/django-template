@@ -47,6 +47,31 @@ class SettingsTests(SimpleTestCase):
             "SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL" in result.stderr
         )
 
+    def test_every_environment_needs_an_explicit_database(self) -> None:
+        """Nothing falls back to SQLite, and the error shows both options."""
+        for module in ("dev", "test", "prod"):
+            with self.subTest(module=module):
+                result = run_with_env(f"import config.settings.{module}")
+                assert result.returncode != 0
+                assert "postgres://" in result.stderr
+                assert "sqlite:///" in result.stderr
+
+    def test_redis_url_selects_the_cache(self) -> None:
+        """Every environment caches in Redis when it can, else in the database."""
+        for module in ("dev", "test", "prod"):
+            for url, backend in (
+                ("redis://localhost:6379/0", "RedisCache"),
+                ("", "DatabaseCache"),
+            ):
+                with self.subTest(module=module, url=url):
+                    result = run_with_env(
+                        f"from config.settings.{module} import CACHES as c; "
+                        "print(c['default']['BACKEND'])",
+                        **(PROD_ENV | {"REDIS_URL": url}),
+                    )
+                    assert result.returncode == 0, result.stderr
+                    assert result.stdout.strip().endswith(backend)
+
     def test_prod_accepts_postgres_parts_instead_of_a_url(self) -> None:
         """``PGDATABASE`` replaces ``DATABASE_URL``."""
         values = PROD_ENV | {"DATABASE_URL": "", "PGDATABASE": "name", "PGHOST": "db"}
