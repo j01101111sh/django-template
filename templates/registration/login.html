@@ -26,6 +26,13 @@
             <button class="btn btn-primary" type="submit">Log In</button>
         </form>
         <p class="text-center text-sm">
+            {% if email_reset_enabled %}
+                <a href="{% url 'password_reset' %}" class="link">Forgot your password?</a>
+            {% else %}
+                Forgot your password? Ask an administrator for a reset link.
+            {% endif %}
+        </p>
+        <p class="text-center text-sm">
             Don't have an account? <a href="{% url 'signup' %}" class="link">Sign up</a>
         </p>
     </section>

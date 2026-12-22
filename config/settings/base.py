@@ -21,13 +21,19 @@ from config.base_url import (
 from config.csp import content_security_policy
 from config.database import DATABASE_CHOICES, cache_from_url, database_from_url
 from config.env import env
-from config.hardening import DEFAULT_ADMIN_URL, check_https_options, parse_admin_url
+from config.hardening import (
+    DEFAULT_ADMIN_URL,
+    check_https_options,
+    parse_admin_url,
+    parse_header_name,
+)
 from config.log_config import (
     build_logging,
     parse_format,
     parse_level,
     parse_logger_levels,
 )
+from config.mail import mailers_from_url
 from config.runtime_settings import register_runtime_settings
 from config.secret_keys import DATA_DIR_DESCRIPTION, load_saved_keys
 
@@ -274,6 +280,51 @@ PORT = env.get_int(
 # Dotted paths of callables that take no arguments. Every container start runs them
 # after migrating, in this order, so running one again must change nothing.
 STARTUP_HOOKS: list[str] = []
+
+# Signing in. See docs/accounts.md.
+AUTHENTICATION_BACKENDS = ["accounts.backends.ThrottledModelBackend"]
+LOGIN_MAX_FAILURES_PER_USERNAME = env.get_int(
+    "LOGIN_MAX_FAILURES_PER_USERNAME",
+    default=5,
+    description="Failed sign-ins after which a username is locked out.",
+)
+LOGIN_MAX_FAILURES_PER_IP = env.get_int(
+    "LOGIN_MAX_FAILURES_PER_IP",
+    default=20,
+    description="Failed sign-ins after which an IP address is locked out.",
+)
+LOGIN_FAILURE_WINDOW_SECONDS = env.get_int(
+    "LOGIN_FAILURE_WINDOW_SECONDS",
+    default=900,
+    description="How long failed sign-ins count, in seconds. A lockout ends when the "
+    "first of them is this old.",
+)
+CLIENT_IP_HEADER = env.get_parsed(
+    "CLIENT_IP_HEADER",
+    parser=parse_header_name,
+    type_name="str",
+    default="",
+    description="Header in which the proxy passes on the visitor's IP address, such as "
+    "X-Forwarded-For or X-Real-IP. An https site without it has no limit per address.",
+)
+# How long a password reset link works, in seconds.
+PASSWORD_RESET_TIMEOUT = 24 * 60 * 60
+
+# Mail. See docs/accounts.md.
+EMAIL_URL = env.get_str(
+    "EMAIL_URL",
+    default="",
+    description="Mail server: smtp://user:password@host:587 or "
+    "smtps://user:password@host:465, or console: to print mail. When empty, the app "
+    "sends no mail and password reset by email is off.",
+    secret=True,
+)
+MAILERS = mailers_from_url(EMAIL_URL)
+DEFAULT_FROM_EMAIL = env.get_str(
+    "DEFAULT_FROM_EMAIL",
+    default="webmaster@localhost",
+    description="Sender of the mail that the app sends.",
+)
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [

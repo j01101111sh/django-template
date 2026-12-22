@@ -63,6 +63,7 @@ comment that lists its variables.
 | Partial | Use |
 | --- | --- |
 | `ui/nav.html` | the main navigation; add links to `PRIMARY_NAV` in `core/services/navigation.py` |
+| `ui/account_menu.html` | the signed-in user's links, in the header and in the menu |
 | `ui/data_table.html#data_table` | a table from `core.services.tables.build_table()` |
 | `ui/pagination.html#pagination` | previous and next links for a `Page` |
 | `ui/form_fields.html#form_fields` | a form's fields, help text and errors |
@@ -74,8 +75,8 @@ comment that lists its variables.
 {% include "ui/pagination.html#pagination" with page_obj=page_obj %}
 ```
 
-The shared classes are `btn` with `btn-primary` or `btn-secondary`, `btn-icon`,
-`card`, `link`, and `markdown` for HTML rendered from Markdown.
+The shared classes are `btn` with `btn-primary`, `btn-secondary` or `btn-danger`,
+`btn-icon`, `card`, `link`, and `markdown` for HTML rendered from Markdown.
 
 ## Updating part of a page
 

@@ -101,6 +101,8 @@ Gunicorn uses.
 
 - Set `APP_BASE_URL` to the service's public address, such as
   `https://NAME.up.railway.app`. See [base-url.md](base-url.md).
+- Set `CLIENT_IP_HEADER=X-Real-IP`, so that failed sign-ins are limited per visitor. See
+  [accounts.md](accounts.md).
 - With Railway's PostgreSQL, set `SECRET_KEY` and `FIELD_ENCRYPTION_KEY` as variables.
   No volume is needed.
 - With SQLite, attach a volume at `/data`. Railway's volumes belong to root, so also set

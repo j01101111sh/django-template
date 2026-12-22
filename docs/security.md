@@ -11,6 +11,11 @@ What the app does by itself, and what you choose. Host names, cookies and proxie
   their strict values.
 - Logs hide [passwords, keys and tokens](logging.md).
 
+## Sign-ins
+
+Failed sign-ins are limited by username and by IP address, and account events are logged.
+Behind a proxy, set `CLIENT_IP_HEADER`. See [accounts.md](accounts.md).
+
 ## HTTPS options
 
 These are off until you turn them on, because each can make the site unreachable if HTTPS
@@ -39,10 +44,11 @@ docker compose exec web python manage.py check --deploy
 ```
 
 This runs Django's own checks with your settings. CI runs them with every HTTPS option
-on, and any warning fails. On your site, these are expected:
+on, and any warning fails. On your site, these can appear:
 
 | Warnings | Reason |
 | --- | --- |
+| `accounts.W001` | `CLIENT_IP_HEADER` is not set on an `https` site. Set it |
 | `W004`, `W008` | HSTS or the HTTPS redirect is off |
 | `W005`, `W021` | HSTS is on, without subdomains or preload |
 | `W012`, `W016` | the site uses `http`, so cookies cannot be limited to HTTPS |

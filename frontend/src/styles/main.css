@@ -133,6 +133,11 @@
     @apply border border-line bg-surface text-ink hover:bg-surface-muted;
   }
 
+  /* For what cannot be undone. */
+  .btn-danger {
+    @apply bg-danger text-brand-ink hover:opacity-90;
+  }
+
   /* A square, icon-only button: give it an aria-label. */
   .btn-icon {
     @apply inline-flex size-tap items-center justify-center rounded-md text-ink hover:bg-surface-muted;
