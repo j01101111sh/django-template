@@ -1,5 +1,5 @@
 # Build the front end. Only its output is copied into the final image below.
-FROM node:24-slim AS frontend
+FROM node:26-slim AS frontend
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -66,6 +66,11 @@ RUN apt-get remove --purge -y \
     && apt-get autoremove -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+
+# Is the web process up? Migrations run before it starts, hence the start period.
+# See docs/health.md.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD ["python", "/code/scripts/healthcheck.py"]
 
 # Run the Django project via the runtime script
 # when the container starts
