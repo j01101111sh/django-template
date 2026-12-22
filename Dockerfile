@@ -1,3 +1,12 @@
+# Build the front end. Only its output is copied into the final image below.
+FROM node:24-slim AS frontend
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+# Tailwind scans the templates for class names, so copy the whole project.
+COPY . .
+RUN npm run build
+
 FROM python:3.14-slim-trixie
 
 # Create a virtual environment
@@ -35,6 +44,7 @@ COPY requirements.txt /tmp/requirements.txt
 
 # copy the project code into the container's working directory
 COPY . /code
+COPY --from=frontend /src/static/dist /code/static/dist
 
 # Install the Python project requirements
 RUN pip install -r /tmp/requirements.txt

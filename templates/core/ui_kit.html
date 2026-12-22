@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}
+    UI kit | {{ site_name }}
+{% endblock title %}
+{% block content %}
+    <div class="flex flex-col gap-10">
+        <header class="flex flex-col gap-2">
+            <h1 class="text-3xl font-bold">UI kit</h1>
+            <p class="max-w-prose text-ink-muted">
+                Every shared component with sample data. Check it at 360, 768 and 1280 px wide, in light and dark.
+            </p>
+        </header>
+        <section aria-labelledby="kit-navigation" class="flex flex-col gap-3">
+            <h2 id="kit-navigation" class="text-xl font-semibold">Navigation</h2>
+            <div class="card overflow-x-auto">
+                {% include "ui/nav.html#nav_links" %}
+            </div>
+        </section>
+        <section aria-labelledby="kit-table" class="flex flex-col gap-3">
+            <h2 id="kit-table" class="text-xl font-semibold">Table and pagination</h2>
+            {% partialdef sample_table inline %}
+                <div id="sample-table">
+                    {% include "ui/data_table.html#data_table" with region="sample-table" %}
+                    {% include "ui/pagination.html#pagination" with region="sample-table" %}
+                </div>
+            {% endpartialdef %}
+        </section>
+        <section aria-labelledby="kit-empty" class="flex flex-col gap-3">
+            <h2 id="kit-empty" class="text-xl font-semibold">Empty state</h2>
+            {% include "ui/data_table.html#data_table" with table=empty_table %}
+        </section>
+        <section aria-labelledby="kit-toasts" class="flex flex-col gap-3">
+            <h2 id="kit-toasts" class="text-xl font-semibold">Toasts</h2>
+            {% for message in sample_toasts %}
+                {% include "ui/toast.html#toast" %}
+            {% endfor %}
+        </section>
+        <section aria-labelledby="kit-drawer" class="flex flex-col items-start gap-3">
+            <h2 id="kit-drawer" class="text-xl font-semibold">Drawer</h2>
+            <button type="button" class="btn btn-secondary" popovertarget="sample-drawer">Open drawer</button>
+            {% include "ui/drawer.html#drawer" with drawer_id="sample-drawer" drawer_title="Sample drawer" drawer_side="right" drawer_body="core/ui_kit.html#drawer_sample" %}
+        </section>
+        <section aria-labelledby="kit-buttons" class="flex flex-col gap-3">
+            <h2 id="kit-buttons" class="text-xl font-semibold">Buttons</h2>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" class="btn btn-primary">Primary</button>
+                <button type="button" class="btn btn-secondary">Secondary</button>
+            </div>
+        </section>
+    </div>
+{% endblock content %}
+{% partialdef drawer_sample %}
+    <p class="text-sm text-ink-muted">Close this with the button, Escape or a tap outside.</p>
+{% endpartialdef %}

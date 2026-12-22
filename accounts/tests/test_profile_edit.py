@@ -33,6 +33,13 @@ class ProfileEditViewTests(TestCase):
         self.assertContains(response, "Bio")  # Check for form field label
         self.assertContains(response, self.user.bio)  # Check pre-filled data
 
+    def test_page_shows_nothing_about_the_password(self) -> None:
+        """The admin's read-only password field stays out of the profile form."""
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+        assert list(response.context["form"].fields) == ["bio", "location", "website"]
+        self.assertNotContains(response, "password")
+
     def test_update_profile_success(self) -> None:
         """Test that a user can successfully update their profile."""
         self.client.login(username=self.user.username, password=self.password)
