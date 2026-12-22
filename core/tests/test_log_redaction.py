@@ -88,7 +88,7 @@ def test_filter_masks_arguments_and_extras() -> None:
     record = make_record(
         "url %s",
         "redis://:hunter2@cache",
-        reset_token="hunter2",
+        reset_token="hunter2",  # nosec B106  # not a real secret
         note="password=hunter2",
         count=3,
     )
