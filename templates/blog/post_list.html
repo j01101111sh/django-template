@@ -15,46 +15,42 @@
                         <div class="card-body">
                             <h2 class="card-title h4">
                                 <a href="{{ post.get_absolute_url }}"
-                                   {% if not post.is_published %}
-                                   class="text-decoration-none text-danger fst-italic">
-                                    Unpublished {{ post.title }}
-                                {% else %}
-                                    class="text-decoration-none">
+                                   class="text-decoration-none{% if not post.is_published %} text-danger fst-italic{% endif %}">
+                                    {% if not post.is_published %}Unpublished{% endif %}
                                     {{ post.title }}
-                                {% endif %}
-                            </a>
-                        </h2>
-                        <h6 class="card-subtitle mb-2 text-muted">
-                            {{ post.created_at|date:"F j, Y" }} by <a href="{{ post.author.get_absolute_url }}">{{ post.author.username }}</a>
-                        </h6>
-                        <p class="card-text text-truncate">{{ post.content|markdown_format|striptags|truncatewords:100 }}</p>
-                        <a href="{{ post.get_absolute_url }}"
-                           class="btn btn-outline-primary btn-sm">Read More</a>
+                                </a>
+                            </h2>
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                {{ post.created_at|date:"F j, Y" }} by <a href="{{ post.author.get_absolute_url }}">{{ post.author.username }}</a>
+                            </h6>
+                            <p class="card-text text-truncate">{{ post.content|markdown_format|striptags|truncatewords:100 }}</p>
+                            <a href="{{ post.get_absolute_url }}"
+                               class="btn btn-outline-primary btn-sm">Read More</a>
+                        </div>
                     </div>
-                </div>
-            {% empty %}
-                <div class="alert alert-info" role="alert">No announcements have been posted yet.</div>
-            {% endfor %}
-            {% if is_paginated %}
-                <nav aria-label="Page navigation">
-                    <ul class="pagination justify-content-center">
-                        {% if page_obj.has_previous %}
-                            <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                {% empty %}
+                    <div class="alert alert-info" role="alert">No announcements have been posted yet.</div>
+                {% endfor %}
+                {% if is_paginated %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                </li>
+                            {% endif %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
                             </li>
-                        {% endif %}
-                        <li class="page-item disabled">
-                            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-                        </li>
-                        {% if page_obj.has_next %}
-                            <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
-                            </li>
-                        {% endif %}
-                    </ul>
-                </nav>
-            {% endif %}
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            </div>
         </div>
     </div>
-</div>
 {% endblock content %}
