@@ -50,27 +50,27 @@ def test_line_logged_after_the_middleware_has_the_id(
     assert vars(record)["request_id"] == response["X-Request-ID"]
 
 
-@pytest.mark.django_db
-def test_fast_successful_request_logs_no_summary(
-    client: Client,
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    """Ordinary requests stay quiet."""
-    client.get("/")
-    assert summaries(caplog) == []
-
-
-@pytest.mark.django_db
-def test_slow_request_logs_a_summary_without_the_query(
-    client: Client,
+@pytest.mark.parametrize(
+    ("seconds", "expected"),
+    [
+        (1.999, []),
+        (2.0, ["Request GET /x/ status=200 duration_ms=2000 slow=true"]),
+    ],
+)
+def test_only_a_slow_request_logs_a_summary(
+    seconds: float,
+    expected: list[str],
+    monkeypatch: pytest.MonkeyPatch,
     settings: SettingsWrapper,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """The line has the path, status and duration."""
-    settings.SLOW_REQUEST_MS = 0
-    client.get("/?email=someone")
-    [line] = summaries(caplog)
-    assert re.fullmatch(r"Request GET / status=200 duration_ms=\d+ slow=true", line)
+    """The line appears from ``SLOW_REQUEST_MS`` on, and leaves out the query."""
+    settings.SLOW_REQUEST_MS = 2000
+    clock = iter([100.0, 100.0 + seconds])
+    monkeypatch.setattr(f"{SUMMARY_LOGGER}.time.monotonic", lambda: next(clock))
+    middleware = RequestSummaryMiddleware(lambda request: HttpResponse())
+    middleware(RequestFactory().get("/x/?email=someone"))
+    assert summaries(caplog) == expected
 
 
 def test_server_error_logs_a_summary(caplog: pytest.LogCaptureFixture) -> None:
