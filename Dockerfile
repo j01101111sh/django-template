@@ -69,7 +69,7 @@ COPY --from=frontend /src/static/dist static/dist
 # The production settings refuse to load without their required variables, so this
 # one command gets placeholders. It connects to no database.
 RUN SECRET_KEY=collectstatic-only \
-    ALLOWED_HOSTS=localhost \
+    APP_BASE_URL=http://localhost \
     DATABASE_URL=sqlite://:memory: \
     python manage.py collectstatic --noinput
 

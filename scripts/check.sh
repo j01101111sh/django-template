@@ -17,10 +17,6 @@ DEFAULT_STEPS=(
 )
 ALL_STEPS=("${DEFAULT_STEPS[@]}" docker)
 
-# Deployment warnings that wait for the HTTPS settings in issue 86: HSTS, the
-# HTTPS redirect, and secure session and CSRF cookies. Any other warning fails.
-PENDING_DEPLOY_WARNINGS='security\.W(004|008|012|016)'
-
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
 
@@ -32,22 +28,17 @@ check_pre_commit() {
 }
 
 check_deploy() {
-  # Throwaway values, only so the production settings load. SECRET_KEY has to
-  # pass Django's strength check.
-  local report="$tmpdir/deploy.txt"
+  # Throwaway values, with every HTTPS option on. SECRET_KEY has to pass Django's
+  # strength check.
   DJANGO_SETTINGS_MODULE=config.settings.prod \
     SECRET_KEY=check-only-9f2b7d41c6e84a05b3d8e17f6a2c90d5b4e3f1a87c6d5e2f \
-    ALLOWED_HOSTS=example.com \
+    APP_BASE_URL=https://example.com \
+    SECURE_HSTS_SECONDS=31536000 \
+    SECURE_HSTS_INCLUDE_SUBDOMAINS=true \
+    SECURE_HSTS_PRELOAD=true \
+    SECURE_SSL_REDIRECT=true \
     DATABASE_URL=sqlite:///db.sqlite3 \
-    uv run python manage.py check --deploy --fail-level ERROR >"$report" 2>&1
-  local status=$?
-  cat "$report"
-  [[ $status -eq 0 ]] || return 1
-  if grep -E '^[^ ]+: \([a-z_]+\.[A-Z][0-9]+\)' "$report" |
-    grep -vE "\($PENDING_DEPLOY_WARNINGS\)"; then
-    echo "The deployment warnings above are not expected."
-    return 1
-  fi
+    uv run python manage.py check --deploy --fail-level WARNING
 }
 
 check_audit() {

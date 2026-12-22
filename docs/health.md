@@ -57,7 +57,7 @@ as an error, so with Sentry on, an outage is reported there too.
 
 `HealthCheckMiddleware` answers both paths before host validation, HTTPS redirects,
 sessions and authentication. Probes therefore work with any host name, such as
-`localhost`, and need no entry in `ALLOWED_HOSTS`. Only the exact paths count:
+`localhost`, and do not depend on `APP_BASE_URL`. Only the exact paths count:
 `/healthz/` is an ordinary 404.
 
 To add a check, write a function in `core/services/readiness.py` that returns a

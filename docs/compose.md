@@ -24,8 +24,8 @@ Nothing needs to be configured to try it. Before other people use the site, put 
 a `.env` file next to `compose.yaml`:
 
 ```sh
-# The host names people use, separated by commas
-ALLOWED_HOSTS=example.com
+# The address people use. See base-url.md
+APP_BASE_URL=https://www.example.com
 # Letters and digits only, because it becomes part of a URL
 POSTGRES_PASSWORD=
 ```
