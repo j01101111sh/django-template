@@ -20,6 +20,9 @@ permissions:
 
 env:
   DEVCONTAINER_CLI: "@devcontainers/cli@0.93.0"
+  # The CLI writes its Dockerfile to /tmp, outside the build context. The runner's
+  # Compose stops to ask permission to read it, and nobody is there to answer.
+  BUILDX_BAKE_ENTITLEMENTS_FS: "0"
 
 jobs:
   devcontainer:

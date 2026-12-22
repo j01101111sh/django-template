@@ -2,7 +2,7 @@
 
 from io import StringIO
 
-from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
@@ -17,11 +17,12 @@ class DevUsersTests(TestCase):
     def test_creates_accounts_that_can_sign_in(self) -> None:
         """Both accounts work, and only ``admin`` is staff."""
         call_command(COMMAND, stdout=StringIO())
-        admin = authenticate(username="admin", password="admin")
-        dev = authenticate(username="dev", password="dev")
-        assert admin is not None
+        users = get_user_model().objects
+        admin = users.get(username="admin")
+        dev = users.get(username="dev")
+        assert admin.check_password("admin")
         assert admin.is_superuser
-        assert dev is not None
+        assert dev.check_password("dev")
         assert not dev.is_staff
 
     @override_settings(DEBUG=True)
