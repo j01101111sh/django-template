@@ -9,7 +9,7 @@ supports dev containers, such as VS Code with Docker.
 1. On GitHub, choose **Code → Codespaces → Create codespace**. In VS Code, open the
    project and run **Dev Containers: Reopen in Container**.
 2. Wait for `dev_setup.sh` to finish. It installs the dependencies and git hooks,
-   migrates the database and adds development data.
+   builds the front end, migrates the database and adds development data.
 3. Start every development process:
 
    ```sh
@@ -22,7 +22,8 @@ supports dev containers, such as VS Code with Docker.
 Ctrl-C stops everything. In a codespace, keep port 8000 private: anyone who can open
 it can sign in with these passwords.
 
-`scripts/dev.sh` runs each line of `Procfile.dev`. To add a process, such as a worker,
+`scripts/dev.sh` runs each line of `Procfile.dev`: the web server, and the watcher
+that rebuilds the [front end](frontend.md) when a source or template changes. To add a process, such as a worker,
 add a line there.
 
 ## What is in it
@@ -86,5 +87,5 @@ rm db.sqlite3
 ## Without the dev container
 
 `dev_setup.sh` and `scripts/dev.sh` also work on your own machine with
-[uv](https://docs.astral.sh/uv/). Choose a database first: copy `.env.example` to
+[uv](https://docs.astral.sh/uv/) and the Node version in `.nvmrc`. Choose a database first: copy `.env.example` to
 `.env` and edit `DATABASE_URL` and `REDIS_URL`.

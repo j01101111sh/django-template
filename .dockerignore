@@ -1,0 +1,3 @@
+# Installed and built inside the image, for its own platform.
+node_modules
+static/dist

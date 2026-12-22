@@ -10,6 +10,7 @@ always finish.
 | --- | --- | --- |
 | `ruff` | `ruff check` and `ruff format --check` on the whole repository | yes |
 | `types` | the strict type check | yes |
+| `frontend` | type-checks the TypeScript, then builds the front end | yes |
 | `pytest (postgres)` | Django's system, migration and configuration reference checks, `collectstatic` with the production settings, then the tests, on PostgreSQL with Redis | yes |
 | `pytest (sqlite)` | the same on SQLite without Redis | yes |
 | `pre-commit` | every other pre-commit hook on all files | yes |
@@ -60,6 +61,7 @@ scripts/check.sh ruff format types
 | `ruff`, `format` | `ruff` |
 | `types` | `types` |
 | `pre-commit` | `pre-commit` |
+| `frontend` | `frontend`; needs Node, and installs the packages if `node_modules/` is missing |
 | `django`, `migrations`, `config-reference`, `pytest` | `pytest (postgres)` and `pytest (sqlite)` |
 | `deploy`, `audit` | `security` |
 | `requirements` | `docker` |

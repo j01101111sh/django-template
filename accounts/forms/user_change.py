@@ -1,11 +1,11 @@
 """The profile edit form."""
 
-from django.contrib.auth.forms import UserChangeForm
+from django import forms
 
 from accounts.models import User
 
 
-class UserProfileForm(UserChangeForm):
+class UserProfileForm(forms.ModelForm):  # ty: ignore[missing-type-argument]  # not subscriptable at runtime
     """Lets a user edit their own profile."""
 
     class Meta:

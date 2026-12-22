@@ -8,6 +8,7 @@ on:
       - .github/workflows/devcontainer.yml
       - Procfile.dev
       - dev_setup.sh
+      - package-lock.json
       - scripts/dev.sh
       - uv.lock
 

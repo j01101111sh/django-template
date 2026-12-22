@@ -1,0 +1,212 @@
+/*
+ * Main stylesheet. Tailwind scans only the sources listed below, so classes
+ * used anywhere else are not generated.
+ *
+ * Design tokens live in @theme: each becomes a CSS variable and a family of
+ * utilities (--color-surface gives bg-surface, text-surface and so on).
+ */
+@import "tailwindcss" source(none);
+
+@source "../../../*/templates/**/*.html";
+@source "../../../templates/**/*.html";
+@source "../**/*.ts";
+
+/* `dark:` follows the visitor's choice, or the system when they made none. */
+@custom-variant dark {
+  :root[data-theme="dark"] & {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) & {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  /* System fonts only, so no font files are needed. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Minimum size of every button and standalone link (44 px). */
+  --spacing-tap: 2.75rem;
+  /* Side gutter at phone width. */
+  --spacing-gutter: 1rem;
+  /* Width of the off-canvas drawer. */
+  --spacing-drawer: 20rem;
+  /* Widest the page content grows. */
+  --container-page: 72rem;
+
+  /* Colours, as light-dark(light value, dark value). Pages need no `dark:` for them. */
+  --color-canvas: light-dark(oklch(0.985 0.002 250), oklch(0.17 0.01 260));
+  --color-surface: light-dark(oklch(1 0 0), oklch(0.21 0.012 260));
+  --color-surface-muted: light-dark(oklch(0.965 0.004 250), oklch(0.25 0.014 260));
+  --color-ink: light-dark(oklch(0.22 0.02 260), oklch(0.95 0.005 260));
+  --color-ink-muted: light-dark(oklch(0.45 0.02 260), oklch(0.74 0.015 260));
+  --color-line: light-dark(oklch(0.88 0.01 260), oklch(0.34 0.015 260));
+  /* Borders of form fields, which need 3:1 contrast to be seen. */
+  --color-field: light-dark(oklch(0.6 0.02 260), oklch(0.58 0.02 260));
+  --color-brand: light-dark(oklch(0.42 0.13 255), oklch(0.72 0.12 255));
+  --color-brand-ink: light-dark(oklch(0.99 0 0), oklch(0.18 0.02 260));
+  --color-brand-soft: light-dark(oklch(0.94 0.03 255), oklch(0.3 0.05 255));
+  --color-focus: light-dark(oklch(0.6 0.19 255), oklch(0.78 0.14 255));
+  --color-success: light-dark(oklch(0.5 0.13 150), oklch(0.74 0.14 150));
+  --color-warning: light-dark(oklch(0.52 0.12 70), oklch(0.8 0.13 80));
+  --color-danger: light-dark(oklch(0.52 0.19 25), oklch(0.72 0.16 25));
+  --color-info: light-dark(oklch(0.5 0.12 240), oklch(0.74 0.11 240));
+}
+
+@layer base {
+  /* color-scheme decides which light-dark() value applies. */
+  :root {
+    color-scheme: light dark;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-base text-ink antialiased;
+  }
+
+  /* People who ask for less motion get no transitions or smooth scrolling. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* A long unbroken word, such as a URL, wraps instead of widening the page. */
+  :where(h1, h2, h3, p, dd, li) {
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    @apply min-h-tap w-full rounded-md border border-field bg-surface px-3 py-2 text-ink;
+  }
+
+  /* 16 px stops iOS Safari zooming the page when a field gets focus. Preflight's
+     `font: inherit` outranks the :where rule above, so this one names the elements. */
+  input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+  select,
+  textarea {
+    @apply text-base;
+  }
+
+  [aria-invalid="true"]:is(input, select, textarea) {
+    @apply border-danger;
+  }
+
+  :where(input[type="checkbox"], input[type="radio"]) {
+    @apply size-5 accent-brand;
+  }
+}
+
+@layer components {
+  .link {
+    @apply font-medium text-brand underline underline-offset-2 hover:no-underline;
+  }
+
+  /* Shared shape for buttons and links that look like them. */
+  .btn {
+    @apply inline-flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold no-underline transition-colors;
+  }
+
+  .btn-primary {
+    @apply bg-brand text-brand-ink hover:opacity-90;
+  }
+
+  .btn-secondary {
+    @apply border border-line bg-surface text-ink hover:bg-surface-muted;
+  }
+
+  /* A square, icon-only button: give it an aria-label. */
+  .btn-icon {
+    @apply inline-flex size-tap items-center justify-center rounded-md text-ink hover:bg-surface-muted;
+  }
+
+  .card {
+    @apply rounded-lg border border-line bg-surface p-4 sm:p-6;
+  }
+
+  /* HTML rendered from Markdown, which carries no classes of its own. */
+  .markdown {
+    overflow-wrap: anywhere;
+
+    > * + * {
+      @apply mt-4;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      @apply mt-8 font-semibold;
+    }
+
+    > :first-child {
+      @apply mt-0;
+    }
+
+    h1 { @apply text-2xl; }
+    h2 { @apply text-xl; }
+    h3 { @apply text-lg; }
+
+    a {
+      @apply font-medium text-brand underline underline-offset-2 hover:no-underline;
+    }
+
+    ul { @apply list-disc pl-6; }
+    ol { @apply list-decimal pl-6; }
+    li + li { @apply mt-1; }
+
+    blockquote {
+      @apply border-l-4 border-line pl-4 text-ink-muted;
+    }
+
+    code {
+      @apply rounded bg-surface-muted px-1 py-0.5 font-mono text-sm;
+    }
+
+    /* Long lines and wide tables scroll in place instead of widening the page. */
+    pre {
+      @apply overflow-x-auto rounded-md border border-line bg-surface-muted p-4;
+    }
+
+    pre code { @apply bg-transparent p-0; }
+
+    table {
+      @apply block max-w-full overflow-x-auto border-collapse text-sm;
+    }
+
+    th, td {
+      @apply border border-line px-3 py-2 text-left;
+    }
+
+    th { @apply bg-surface-muted; }
+
+    hr { @apply border-line; }
+  }
+}
+
+/* Windows high contrast removes background fills, so show these another way. */
+@media (forced-colors: active) {
+  .btn {
+    border: 1px solid ButtonText;
+  }
+
+  [aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
+}
