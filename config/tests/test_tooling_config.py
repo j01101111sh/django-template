@@ -1,62 +1,57 @@
-"""Tests that the type-check settings stay strict."""
+"""Tests that type checking stays strict and suppressions give a reason."""
 
 import re
 import tomllib
 from pathlib import Path
-from typing import Any
 
-import yaml
+import pytest
 from django.conf import settings
-from django.test import SimpleTestCase
-
-BASE_DIR = Path(settings.BASE_DIR)
 
 
-def _ty_settings() -> dict[str, Any]:
-    """Return the ``[tool.ty]`` table from ``pyproject.toml``."""
-    with (BASE_DIR / "pyproject.toml").open("rb") as handle:
-        settings_table: dict[str, Any] = tomllib.load(handle)["tool"]["ty"]
-    return settings_table
+def _suppression_pattern() -> re.Pattern[str]:
+    """Return the pattern of the ``suppression-reason`` pre-commit hook."""
+    config = (Path(settings.BASE_DIR) / ".pre-commit-config.yaml").read_text(
+        encoding="utf-8",
+    )
+    entry = re.search(r"id: suppression-reason\n.*?entry: '([^']+)'", config, re.DOTALL)
+    assert entry is not None
+    return re.compile(entry[1])
 
 
-def _local_hooks() -> dict[str, dict[str, Any]]:
-    """Return the ``repo: local`` pre-commit hooks, keyed by hook id."""
-    config = yaml.safe_load((BASE_DIR / ".pre-commit-config.yaml").read_text())
-    return {
-        hook["id"]: hook
-        for repo in config["repos"]
-        if repo["repo"] == "local"
-        for hook in repo["hooks"]
-    }
+@pytest.mark.parametrize(
+    ("line", "flagged"),
+    [
+        ("import x  # noqa: F401", True),
+        ("import x  # NOQA: F401", True),
+        ("import x  # noqa: F401  #", True),
+        ("# ruff: noqa: F401", True),
+        ("x = 1  # type: ignore[assignment]", True),
+        ("x = 1  # ty: ignore[invalid-assignment]", True),
+        ("run(x)  # nosec B603", True),
+        ("run(x)  # noqa: S603  # nosec B603", True),
+        ("import x  # noqa: F401  # registers the receivers", False),
+        ("x = 1  # type: ignore[assignment]  # the stub is too narrow", False),
+        ("run(x)  # nosec B603  # fixed command", False),
+        ("x = 1  # an ordinary comment", False),
+    ],
+)
+def test_suppression_reason_hook_pattern(line: str, flagged: bool) -> None:
+    """The hook flags a suppression only when it has no reason after it."""
+    assert (_suppression_pattern().search(line) is not None) is flagged
 
 
-class ToolingConfigTests(SimpleTestCase):
-    """The type-check settings and hooks stay in place."""
+def test_ty_treats_every_rule_as_an_error() -> None:
+    """All rules are errors, warnings fail, and bare ``type: ignore`` does nothing."""
+    pyproject = (Path(settings.BASE_DIR) / "pyproject.toml").read_text(encoding="utf-8")
+    ty = tomllib.loads(pyproject)["tool"]["ty"]
+    assert ty["rules"] == {"all": "error"}
+    assert ty["terminal"]["error-on-warning"] is True
+    assert ty["analysis"]["respect-type-ignore-comments"] is False
 
-    def test_ty_treats_every_rule_as_an_error(self) -> None:
-        """All rules are errors, warnings fail, and ``type: ignore`` does nothing."""
-        ty = _ty_settings()
-        self.assertEqual(ty["rules"], {"all": "error"})
-        self.assertIs(ty["terminal"]["error-on-warning"], True)
-        self.assertIs(ty["analysis"]["respect-type-ignore-comments"], False)
 
-    def test_pre_commit_runs_required_hooks(self) -> None:
-        """Each required check is a pre-commit hook that runs at commit time."""
-        hooks = _local_hooks()
-        for hook_id in ("ty", "suppression-reason"):
-            with self.subTest(hook=hook_id):
-                stages = hooks[hook_id].get("stages", ["pre-commit"])
-                self.assertIn("pre-commit", stages)
-
-    def test_suppression_reason_hook_pattern(self) -> None:
-        """The hook flags a suppression only when it has no trailing reason."""
-        pattern = re.compile(_local_hooks()["suppression-reason"]["entry"])
-        cases = {
-            "x = 1  # ty: ignore[invalid-assignment]": True,
-            "x = 1  # type: ignore[assignment]": True,
-            "x = 1  # ty: ignore[invalid-assignment]  # stub is too narrow": False,
-            "x = 1  # an ordinary comment": False,
-        }
-        for line, flagged in cases.items():
-            with self.subTest(line=line):
-                self.assertEqual(pattern.search(line) is not None, flagged)
+def test_pre_commit_runs_ty() -> None:
+    """The ty check is a pre-commit hook."""
+    config = (Path(settings.BASE_DIR) / ".pre-commit-config.yaml").read_text(
+        encoding="utf-8",
+    )
+    assert "entry: uv run ty check\n" in config

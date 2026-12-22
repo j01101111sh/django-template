@@ -1,3 +1,5 @@
+"""The sign-up page."""
+
 import logging
 
 from django.contrib.auth import get_user_model
@@ -11,6 +13,8 @@ logger = logging.getLogger(__name__)
 
 
 class SignUpView(CreateView):
+    """Creates an account, then sends the user to the login page."""
+
     form_class = CustomUserCreationForm
     success_url = reverse_lazy("login")  # Assuming 'login' URL will exist
     template_name = "registration/signup.html"

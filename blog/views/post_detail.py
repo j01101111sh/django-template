@@ -1,3 +1,5 @@
+"""The announcement detail page."""
+
 import logging
 from typing import Any, override
 
@@ -11,9 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 class PostDetailView(DetailView):
-    """
-    View to display a single announcement.
-    """
+    """View to display a single announcement."""
 
     # Set by BaseDetailView.get(); django-types does not declare it.
     object: Post
@@ -24,20 +24,15 @@ class PostDetailView(DetailView):
 
     @override
     def get_queryset(self) -> QuerySet[Post]:
-        """
-        Ensure only published posts can be viewed via detail URL,
-        unless the user is staff.
-        """
+        """Return only published posts, unless the user is staff."""
         user = self.request.user
         if isinstance(user, AbstractUser) and user.is_staff:
             return Post.objects.all()
         return Post.objects.filter(is_published=True)
 
     @override
-    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
-        """
-        Add logging for post retrieval.
-        """
+    def get_context_data(self, **kwargs: object) -> dict[str, Any]:
+        """Add logging for post retrieval."""
         context = super().get_context_data(**kwargs)
         if self.object:
             logger.debug(

@@ -1,21 +1,19 @@
+"""Factories that create test data."""
+
 import secrets
-from typing import Any
 
 from users.models import CustomUser
 
 
 class UserFactory:
-    """
-    Factory for creating Django User instances for testing purposes.
-    """
+    """Factory for creating Django User instances for testing purposes."""
 
     @staticmethod
     def create(
         password: str | None = None,
-        **kwargs: Any,
+        **kwargs: object,
     ) -> tuple[CustomUser, str]:
-        """
-        Creates a new user instance.
+        """Creates a new user instance.
 
         Args:
             password: The password to set. If None, a random URL-safe string is generated.
@@ -31,6 +29,6 @@ class UserFactory:
             kwargs["email"] = f"{kwargs['username']}@example.com"
 
         plain_password = password or secrets.token_urlsafe(16)
-        user = CustomUser.objects.create_user(password=plain_password, **kwargs)
+        user = CustomUser.objects.create_user(password=plain_password, **kwargs)  # ty: ignore[invalid-argument-type]  # callers pass valid fields
 
         return user, plain_password

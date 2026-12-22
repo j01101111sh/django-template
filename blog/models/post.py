@@ -1,4 +1,6 @@
-from typing import Any, override
+"""The announcement model."""
+
+from typing import Any, ClassVar, override
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -8,9 +10,7 @@ from django.utils.translation import gettext_lazy as _
 
 
 class Post(models.Model):
-    """
-    Model representing a blog post or site announcement.
-    """
+    """Model representing a blog post or site announcement."""
 
     title = models.CharField(
         max_length=200,
@@ -43,25 +43,24 @@ class Post(models.Model):
     )
 
     class Meta:
-        ordering = ["-created_at"]
+        """Newest announcements first."""
+
+        ordering: ClassVar[list[str]] = ["-created_at"]
         verbose_name = _("Announcement")
         verbose_name_plural = _("Announcements")
 
     @override
     def __str__(self) -> str:
+        """Return the title."""
         return self.title
 
     @override
     def save(self, *args: Any, **kwargs: Any) -> None:
-        """
-        Save the post, ensuring the author is a staff member.
-        """
+        """Save the post, ensuring the author is a staff member."""
         if not self.author.is_staff:
             raise ValidationError(_("Only staff members can create posts."))
         super().save(*args, **kwargs)
 
     def get_absolute_url(self) -> str:
-        """
-        Returns the canonical URL for the post.
-        """
+        """Returns the canonical URL for the post."""
         return reverse("blog:post_detail", kwargs={"slug": self.slug})

@@ -1,6 +1,4 @@
-"""
-Custom error handlers for the [PROJECT NAME] application.
-"""
+"""Custom error handlers for the [PROJECT NAME] application."""
 
 import logging
 
@@ -11,8 +9,7 @@ logger = logging.getLogger(__name__)
 
 
 def bad_request(request: HttpRequest, exception: Exception) -> HttpResponse:
-    """
-    Custom 400 Bad Request handler.
+    """Custom 400 Bad Request handler.
 
     Args:
         request: The HTTP request.
@@ -26,8 +23,7 @@ def bad_request(request: HttpRequest, exception: Exception) -> HttpResponse:
 
 
 def permission_denied(request: HttpRequest, exception: Exception) -> HttpResponse:
-    """
-    Custom 403 Permission Denied handler.
+    """Custom 403 Permission Denied handler.
 
     Args:
         request: The HTTP request.
@@ -41,8 +37,7 @@ def permission_denied(request: HttpRequest, exception: Exception) -> HttpRespons
 
 
 def page_not_found(request: HttpRequest, exception: Exception) -> HttpResponse:
-    """
-    Custom 404 Page Not Found handler.
+    """Custom 404 Page Not Found handler.
 
     Args:
         request: The HTTP request.
@@ -56,8 +51,7 @@ def page_not_found(request: HttpRequest, exception: Exception) -> HttpResponse:
 
 
 def server_error(request: HttpRequest) -> HttpResponse:
-    """
-    Custom 500 Internal Server Error handler.
+    """Custom 500 Internal Server Error handler.
 
     Args:
         request: The HTTP request.
@@ -73,8 +67,7 @@ def service_unavailable(
     request: HttpRequest,
     exception: Exception | None = None,
 ) -> HttpResponse:
-    """
-    Custom 503 Service Unavailable view.
+    """Custom 503 Service Unavailable view.
 
     Note: Django does not have a default handler for 503. This view can be used
     by custom middleware (e.g., for maintenance mode) or manual triggers.

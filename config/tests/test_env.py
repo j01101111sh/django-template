@@ -12,17 +12,17 @@ class EnvTests(SimpleTestCase):
     def test_each_type_is_parsed(self) -> None:
         """Every typed getter parses the value from the environment."""
         env = Env({"S": " text ", "T": "Yes", "F": "0", "I": "12", "L": "a, b,,"})
-        self.assertEqual(env.get_str("S", default="", description="d"), "text")
-        self.assertIs(env.get_bool("T", default=False, description="d"), True)
-        self.assertIs(env.get_bool("F", default=True, description="d"), False)
-        self.assertEqual(env.get_int("I", default=0, description="d"), 12)
-        self.assertEqual(env.get_list("L", default=[], description="d"), ["a", "b"])
+        assert env.get_str("S", default="", description="d") == "text"
+        assert env.get_bool("T", default=False, description="d") is True
+        assert env.get_bool("F", default=True, description="d") is False
+        assert env.get_int("I", default=0, description="d") == 12
+        assert env.get_list("L", default=[], description="d") == ["a", "b"]
 
     def test_unset_and_blank_values_use_the_default(self) -> None:
         """A blank value counts as unset."""
         env = Env({"BLANK": "  "})
-        self.assertEqual(env.get_int("BLANK", default=5, description="d"), 5)
-        self.assertEqual(env.get_list("UNSET", default=["a"], description="d"), ["a"])
+        assert env.get_int("BLANK", default=5, description="d") == 5
+        assert env.get_list("UNSET", default=["a"], description="d") == ["a"]
 
     def test_invalid_value_names_the_variable(self) -> None:
         """A value of the wrong type stops startup with a clear message."""
