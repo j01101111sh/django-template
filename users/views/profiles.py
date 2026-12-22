@@ -3,6 +3,7 @@ from typing import Any
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
+from django.forms import ModelForm
 from django.http import HttpResponse
 from django.urls import reverse_lazy
 from django.views.generic import DetailView, UpdateView
@@ -22,7 +23,7 @@ class UserUpdateView(LoginRequiredMixin, UpdateView):
         # Override to return the current user, ignoring any URL parameters
         return self.request.user
 
-    def form_valid(self, form: CustomUserChangeForm) -> HttpResponse:
+    def form_valid(self, form: ModelForm) -> HttpResponse:
         from django.contrib import messages
 
         messages.success(self.request, "Your profile has been updated successfully.")
