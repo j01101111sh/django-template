@@ -1,6 +1,6 @@
 # 0003. Run tasks from the database, with an in-house scheduler
 
-- Status: Accepted
+- Status: Superseded by [0006](0006-no-task-worker-or-scheduler.md)
 - Date: 2026-12-22
 - Issue: #97, built in #90
 - Deciders: `j01101111sh`
