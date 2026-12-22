@@ -52,6 +52,7 @@ invent a workaround.
   `docs/runtime-settings.md`.
 - Store datetimes as aware UTC.
 - Startup code must be safe to run again.
+- A new page in `docs/` also goes in a list in `docs/index.md`, or the docs build fails.
 - Never commit secrets.
 
 ## Workflow

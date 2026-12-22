@@ -9,6 +9,8 @@ What changed for people who run or build on this project. The format follows
 
 ### Added
 
+- A self-hosting guide, a guide to starting a project, and a documentation site that can be
+  published to GitHub Pages.
 - The first administrator from environment variables or a one-time setup link, invite links,
   and a limit on open sign-up.
 - Docker images for amd64 and arm64 in the GitHub Container Registry, and the version and

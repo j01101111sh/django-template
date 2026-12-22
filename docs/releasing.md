@@ -64,5 +64,6 @@ visibility**. A public package cannot be made private again.
 
 ## Starting a project from this template
 
-[new-project.md](new-project.md) lists everything to change. For releases, empty the `Unreleased` sections of `CHANGELOG.md` and `UPGRADING.md`. They describe the
-template, not your project.
+[new-project.md](new-project.md) lists everything to change. For releases, empty the
+`Unreleased` sections of `CHANGELOG.md` and `UPGRADING.md`. They describe the template, not
+your project.

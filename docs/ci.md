@@ -10,6 +10,7 @@ always finish.
 | --- | --- | --- |
 | `ruff` | `ruff check` and `ruff format --check` on the whole repository | yes |
 | `types` | the strict type check | yes |
+| `docs` | builds the [documentation site](docs-site.md), and fails on broken links | yes |
 | `frontend` | type-checks the TypeScript, then builds the front end | yes |
 | `pytest (postgres)` | Django's system, migration and configuration reference checks, `collectstatic` with the production settings, then the [tests](testing.md) with their coverage minimums, on PostgreSQL with Redis | yes |
 | `pytest (sqlite)` | the same on SQLite without Redis | yes |
@@ -24,13 +25,14 @@ requests that have nothing to do with it. Look at it when it fails.
 The deployment check runs with every HTTPS option on, and any warning fails it. See
 [security.md](security.md#checking-a-deployment).
 
-Three more workflows run beside CI. `codeql.yml` reports the `Analyze (python)` and
+Four more workflows run beside CI. `codeql.yml` reports the `Analyze (python)` and
 `CodeQL` checks, which should also be required. `devcontainer.yml` creates the
 [dev container](codespaces.md) and starts the site in it. It runs only when the
 container's files change, so it must not be required. `publish.yml`
 [publishes the image](releasing.md) from `main` and from version tags. On a pull request
 that changes the image it only builds and tests both platforms, so it must not be
-required either.
+required either. `docs-pages.yml` [publishes the documentation](docs-site.md#publish-it)
+from `main`, once GitHub Pages is on.
 
 ## Dependency updates
 
@@ -81,6 +83,7 @@ scripts/check.sh ruff format types
 | `ruff`, `format` | `ruff` |
 | `types` | `types` |
 | `pre-commit` | `pre-commit` |
+| `docs` | `docs` |
 | `frontend` | `frontend`; needs Node, and installs the packages if `node_modules/` is missing |
 | `django`, `migrations`, `config-reference`, `pytest` | `pytest (postgres)` and `pytest (sqlite)` |
 | `deploy`, `audit` | `security` |

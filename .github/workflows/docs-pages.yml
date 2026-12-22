@@ -1,0 +1,57 @@
+name: Publish docs
+
+# Publishes docs/ to GitHub Pages. It is skipped until Pages is turned on in the
+# repository's settings, so a new project does not start with a failing run. See
+# docs/docs-site.md.
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/docs-pages.yml
+      - docs/**
+      - pyproject.toml
+      - static/images/favicon.svg
+      - uv.lock
+  workflow_dispatch:
+
+# One at a time, and a run that publishes always finishes.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    if: github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run sphinx-build -W --keep-going docs docs/_build/html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/_build/html
+
+  publish:
+    name: publish
+    needs: build
+    # Only a manual run can name another branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
