@@ -3,16 +3,18 @@
 from pathlib import Path
 
 from django.conf import settings
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
+
+from core.services import runtime_settings
 
 
 class SiteNameTests(TestCase):
     """The name shown to visitors comes only from ``SITE_NAME``."""
 
-    @override_settings(SITE_NAME="Acme & Co")
     def test_pages_show_the_setting(self) -> None:
         """The title, navigation bar and error pages use the setting, escaped."""
+        runtime_settings.save("SITE_NAME", "Acme & Co")
         home = self.client.get(reverse("splash"))
         self.assertContains(home, "Welcome | Acme &amp; Co")
         self.assertContains(home, 'href="/">Acme &amp; Co</a>')

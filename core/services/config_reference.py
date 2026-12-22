@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 
 from config.env import EnvVar
+from config.runtime_settings import RUNTIME_SETTINGS
 
 HEADER = """\
 # Configuration reference
@@ -15,6 +16,13 @@ in a `.env` file (see `.env.example`); the environment wins. An empty value coun
 as unset.
 
 The app refuses to start when a variable marked as required is missing.
+"""
+
+RUNTIME_INTRO = """\
+## Runtime settings
+
+Staff can change these in the admin without a restart. A value in the environment
+wins, and locks the setting in the admin. See [Runtime settings](runtime-settings.md).
 """
 
 _COLUMNS = ("Variable", "Type", "Default", "Required", "Description")
@@ -54,8 +62,8 @@ def _row(cells: Sequence[str]) -> str:
     return f"| {' | '.join(cells)} |"
 
 
-def render_config_reference(variables: Sequence[EnvVar]) -> str:
-    """Return the full text of the reference, with variables sorted by name."""
+def _table(variables: Sequence[EnvVar]) -> str:
+    """Return a Markdown table of ``variables``, sorted by name."""
     rows = [_row(_COLUMNS), _row(["---"] * len(_COLUMNS))]
     rows += [
         _row(
@@ -69,4 +77,14 @@ def render_config_reference(variables: Sequence[EnvVar]) -> str:
         )
         for var in sorted(variables, key=lambda var: var.name)
     ]
-    return f"{HEADER}\n" + "\n".join(rows) + "\n"
+    return "\n".join(rows) + "\n"
+
+
+def render_config_reference(variables: Sequence[EnvVar]) -> str:
+    """Return the full text of the reference: startup settings, then runtime ones."""
+    startup = [var for var in variables if var.name not in RUNTIME_SETTINGS]
+    runtime = [var for var in variables if var.name in RUNTIME_SETTINGS]
+    return (
+        f"{HEADER}\n## Startup settings\n\nChange one and restart.\n\n"
+        f"{_table(startup)}\n{RUNTIME_INTRO}\n{_table(runtime)}"
+    )

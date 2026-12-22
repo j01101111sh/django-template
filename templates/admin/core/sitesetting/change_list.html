@@ -1,0 +1,47 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+    <ol class="breadcrumbs">
+        <li>
+            <a href="{% url 'admin:index' %}">Home</a>
+        </li>
+        <li>
+            <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+        </li>
+        <li aria-current="page">{{ title }}</li>
+    </ol>
+{% endblock breadcrumbs %}
+{% block content %}
+    <div id="content-main">
+        <p>
+            Changes apply without a restart. A value set by the environment is locked: remove its variable to manage it here.
+        </p>
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Setting</th>
+                    <th scope="col">Value</th>
+                    <th scope="col">Source</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <th scope="row">
+                            {{ row.key }}
+                            <div class="help">{{ row.description }}</div>
+                        </th>
+                        <td>{{ row.value }}</td>
+                        <td>{{ row.source|capfirst }}</td>
+                        <td>
+                            {% if row.locked %}Locked{% endif %}
+                            {% if row.edit_url %}<a href="{{ row.edit_url }}">Change</a>{% endif %}
+                            {% if row.reset_url %}<a href="{{ row.reset_url }}">Reset</a>{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock content %}
