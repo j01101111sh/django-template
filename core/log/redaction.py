@@ -6,7 +6,7 @@ Two rules work together:
   passed to ``register_secret``, is masked wherever it appears.
 * **Patterns.** Secrets that cannot be known in advance are masked by where they
   appear: after names like ``token=`` or ``"password":``, in ``Authorization``
-  headers, in URL passwords and in password reset links.
+  headers, in URL passwords, and in password reset, invite and setup links.
 """
 
 import re
@@ -39,6 +39,9 @@ _PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(://[^:/@\s]*:)[^@/\s]+@"), rf"\1{REDACTED}@"),
     # Django's password reset links: /reset/<user>/<token>/
     (re.compile(r"(/reset/[^/\s]+/)[^/?#\s\"'<>]+"), rf"\1{REDACTED}"),
+    # Invite and first-admin links: /invite/<token>/ and /setup/<token>/.
+    # This also masks the invite numbers in the admin's addresses.
+    (re.compile(r"(/(?:invite|setup)/)[^/?#\s\"'<>]+"), rf"\1{REDACTED}"),
     # name=value, name: value and "name": "value"
     (
         re.compile(rf"""({_SENSITIVE_NAME}["']?\s*[:=]\s*){_VALUE}""", re.IGNORECASE),

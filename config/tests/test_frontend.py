@@ -47,6 +47,7 @@ class FrontendTests(TestCase):
         self.assertContains(response, "border-l-success")
         self.assertContains(response, "Your profile has been updated successfully.")
 
+    @pytest.mark.usefixtures("open_registration")
     def test_form_errors_are_tied_to_their_field(self) -> None:
         """Every id in ``aria-describedby`` exists, so errors are read out."""
         response = self.client.post(reverse("signup"), {"username": "bad name"})

@@ -1,5 +1,6 @@
 """Tests for signing up."""
 
+import pytest
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -7,6 +8,7 @@ from django.urls import reverse
 from accounts.tests.factories import UserFactory
 
 
+@pytest.mark.usefixtures("open_registration")
 class SignUpViewTests(TestCase):
     """The sign-up page and the log entry for new users."""
 

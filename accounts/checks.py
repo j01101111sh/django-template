@@ -18,7 +18,8 @@ def check_client_ip_header(
     return [
         Warning(
             "CLIENT_IP_HEADER is not set, so failed sign-ins are not limited per IP "
-            "address and the audit log has no addresses.",
+            "address, open sign-up has one limit for all visitors, and the audit log "
+            "has no addresses.",
             hint="Set it to the header in which your proxy passes on the visitor's "
             "address. See docs/accounts.md.",
             id="accounts.W001",

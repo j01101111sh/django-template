@@ -1,7 +1,80 @@
 # Accounts
 
-Logging in, passwords, deleting an account, and the log of account events. The pages are
-under `/users/`. No mail server is needed.
+The first administrator, who can join, logging in, passwords, deleting an account, and the
+log of account events. The pages are under `/users/`. No mail server is needed.
+
+## The first administrator
+
+A new site has no accounts. Create the administrator in one of two ways.
+
+**From the environment.** Set both variables and start the container. When it finds no
+administrator, it creates this one:
+
+| Variable | Meaning |
+| --- | --- |
+| `ADMIN_USERNAME` | the username |
+| `ADMIN_PASSWORD` | the password, which has to pass the usual password rules |
+
+Remove `ADMIN_PASSWORD` once you have logged in. An account that exists is never changed.
+If the username is taken or the password is too weak, the site still starts, and the log
+says what is wrong.
+
+**With a setup link.** Print a link, open it, and choose the details there:
+
+```sh
+docker compose exec web python manage.py create_setup_link
+```
+
+The link works once, for 24 hours. A new one replaces the last, and none works once the
+site has an administrator. It appears in your terminal only, never in the log.
+
+`manage.py createsuperuser` works as well, and is the way to add an administrator later.
+An administrator is an active superuser.
+
+## Who can join
+
+`REGISTRATION_MODE` is a [runtime setting](runtime-settings.md), so staff can change it in
+the admin:
+
+| Mode | Sign-up page | Invite links |
+| --- | --- | --- |
+| `invite_only` (default) | closed | work |
+| `open` | open to anyone | work |
+| `disabled` | closed | do not work |
+
+Staff can add users in the admin in every mode.
+
+### Invite links
+
+In the admin, open **Invites** and add one. Choose how many accounts it can create (empty
+for no limit) and how long it works, from 1 day to 1 year. Copy the link from the message
+that appears. Only a hash of it is saved, so it cannot be shown again.
+
+To stop a link, select the invite and run **Revoke selected invites**. Accounts that were
+created with it stay. A link keeps working when the person who made it leaves, so revoke
+theirs if you need to.
+
+| Permission, with staff status | Allows |
+| --- | --- |
+| Can add invite | creating links |
+| Can change invite | revoking anyone's links |
+| Can view invite | seeing the list |
+
+Links that are expired, revoked, used up or made up all get the same page.
+
+### The limit on open sign-up
+
+In `open` mode, one address can create a few accounts in each window. Invite links have no
+such limit.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SIGNUP_MAX_PER_IP` | `5` | accounts per IP address in each window |
+| `SIGNUP_WINDOW_SECONDS` | `3600` | length of the window, from the first account |
+
+Behind a proxy, set [`CLIENT_IP_HEADER`](#the-visitors-address-behind-a-proxy) too.
+Otherwise the site cannot tell visitors apart, and all of them share one limit.
+Email addresses are not verified.
 
 ## Failed sign-ins
 
@@ -41,8 +114,9 @@ added. With two proxies in a row, that is the other proxy, so use a header that 
 the visitor's address. Never name a header that the proxy does not set itself: visitors
 could then send any address.
 
-On an `https` site without the variable, sign-ins are limited per username only, and the
-log has no addresses. `manage.py check --deploy` warns about it.
+On an `https` site without the variable, sign-ins are limited per username only, all
+visitors share one [sign-up limit](#the-limit-on-open-sign-up), and the log has no
+addresses. `manage.py check --deploy` warns about it.
 
 ## Forgotten passwords
 
@@ -84,6 +158,7 @@ there. It records:
 - accounts created and deleted
 - sign-ins, sign-outs, failed sign-ins and lockouts
 - password changes, reset links created or emailed, and resets
+- invites created and revoked
 
 Each event has the time, the account, the address, and the member of staff if someone else
 did it. Events of a deleted account stay, under its number. A username that matches no

@@ -9,6 +9,8 @@ What changed for people who run or build on this project. The format follows
 
 ### Added
 
+- The first administrator from environment variables or a one-time setup link, invite links,
+  and a limit on open sign-up.
 - Docker images for amd64 and arm64 in the GitHub Container Registry, and the version and
   commit in the footer.
 - Docker Compose files for hosting and development, with scheduled backups.
@@ -22,6 +24,7 @@ What changed for people who run or build on this project. The format follows
 
 ### Changed
 
+- People need an invite to join, unless `REGISTRATION_MODE` is `open`.
 - The site's address is set once, in `APP_BASE_URL`, which production sites need.
 - PostgreSQL and Redis are the defaults. SQLite, and running without Redis, are supported.
 - Pages are built with Tailwind, TypeScript and htmx instead of Bootstrap.

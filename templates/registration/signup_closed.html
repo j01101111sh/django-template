@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Sign Up - {{ site_name }}
+{% endblock title %}
+{% block content %}
+    <section class="mx-auto flex w-full max-w-md flex-col gap-4">
+        {% if invites_allowed %}
+            <h1 class="text-2xl font-bold">You Need an Invite</h1>
+        {% else %}
+            <h1 class="text-2xl font-bold">Registration Is Closed</h1>
+        {% endif %}
+        <div class="card flex flex-col gap-4">
+            {% if invites_allowed %}
+                <p>To create an account, ask an administrator for an invite link and open it.</p>
+            {% else %}
+                <p>This site does not accept new accounts.</p>
+            {% endif %}
+            <a href="{% url 'login' %}" class="btn btn-secondary self-start">Back to log in</a>
+        </div>
+    </section>
+{% endblock content %}

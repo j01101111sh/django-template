@@ -19,6 +19,8 @@ class AccountEventKind(models.TextChoices):
     RESET_EMAILED = "reset_emailed", "Reset link emailed"
     PASSWORD_RESET = "password_reset", "Password reset"  # nosec B105  # a label
     DELETED = "deleted", "Account deleted"
+    INVITE_CREATED = "invite_created", "Invite created"
+    INVITE_REVOKED = "invite_revoked", "Invite revoked"
 
 
 class AccountEvent(models.Model):
@@ -37,7 +39,7 @@ class AccountEvent(models.Model):
         db_constraint=False,
         null=True,
         related_name="+",
-        help_text="Whose account it is. Empty if a sign-in named no account.",
+        help_text="Whose account it is. Empty if the event is not about one.",
     )
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,

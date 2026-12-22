@@ -48,6 +48,8 @@ For a site that runs a version of the template from before December 2026:
   [base-url.md](docs/base-url.md).
 - **Set `CLIENT_IP_HEADER`** if the site is behind a proxy, `X-Real-IP` on Railway. See
   [accounts.md](docs/accounts.md).
+- **Set `REGISTRATION_MODE=open`** to keep sign-up open to anyone. Otherwise people need an
+  invite. See [accounts.md](docs/accounts.md#who-can-join).
 - **Rename the user tables** if the database has a `users_customuser` table. `migrate`
   stops until you do. The SQL is in
   [pull request 104](https://github.com/j01101111sh/django-template/pull/104).

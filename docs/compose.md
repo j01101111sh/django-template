@@ -15,11 +15,14 @@ docker compose up -d
 ```
 
 This builds the [image](docker.md) the first time, so it takes a few minutes. Then open
-<http://localhost:8000>. To create an administrator:
+<http://localhost:8000>. To create the administrator, print a link and open it:
 
 ```sh
-docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py create_setup_link
 ```
+
+[accounts.md](accounts.md#the-first-administrator) has another way. After that, people need
+an [invite](accounts.md#who-can-join) to join, unless you open registration.
 
 Nothing needs to be configured to try it. Before other people use the site, put these in
 a `.env` file next to `compose.yaml`:

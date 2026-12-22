@@ -15,7 +15,9 @@ Change one and restart.
 
 | Variable | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
+| `ADMIN_PASSWORD` | str | empty | no | Password of that administrator. Remove it after the first start. |
 | `ADMIN_URL` | str | `admin/` | no | URL path of the admin. |
+| `ADMIN_USERNAME` | str | empty | no | Username of the administrator that a starting container creates if the site has none. Used with ADMIN_PASSWORD. |
 | `APP_BASE_URL` | url | `http://localhost:8000` | in production | The address people use to reach the site, such as https://www.example.com. Allowed hosts, trusted origins, secure cookies and proxy settings follow from it. |
 | `APP_COMMIT` | str | empty | no | Git commit of the running image. The image build sets it; do not set it yourself. |
 | `APP_VERSION` | str | `dev` | no | Version of the running image, such as 1.2.3 or edge. The image build sets it; do not set it yourself. |
@@ -48,6 +50,8 @@ Change one and restart.
 | `SECURE_HSTS_SECONDS` | int | `0` | no | How long browsers must insist on HTTPS after a visit (HSTS), in seconds. 0 turns it off. Hard to undo. |
 | `SECURE_SSL_REDIRECT` | bool | `false` | no | Whether the app redirects HTTP to HTTPS itself. Leave it off if the proxy does so. |
 | `SENTRY_DSN` | str | empty | no | Sentry project DSN. When empty, no errors are reported. |
+| `SIGNUP_MAX_PER_IP` | int | `5` | no | Accounts that one IP address can create in each window while REGISTRATION_MODE is open. If addresses are unknown, all visitors share the limit. |
+| `SIGNUP_WINDOW_SECONDS` | int | `3600` | no | Length of that window, in seconds. |
 | `SLOW_REQUEST_MS` | int | `2000` | no | Requests that take at least this many milliseconds log a summary line. 0 logs every request. |
 | `TRUST_PROXY_HEADERS` | bool | `true` | no | Whether an https site believes the X-Forwarded-Proto header. Turn it off if no proxy in front of the app sets that header itself. |
 
@@ -59,4 +63,5 @@ wins, and locks the setting in the admin. See [Runtime settings](runtime-setting
 | Variable | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `FEATURE_ANNOUNCEMENTS` | bool | `true` | no | Whether announcements are available. When off, their pages return 404 and their links are hidden. Saved posts are kept. |
+| `REGISTRATION_MODE` | str | `invite_only` | no | Who can create an account: invite_only (people with an invite link), open (anyone) or disabled (nobody). |
 | `SITE_NAME` | str | `Django Template` | no | Display name shown in page titles, the navigation bar and the footer. |
