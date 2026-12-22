@@ -12,6 +12,8 @@ ADMIN_PAGES = [
     "/admin/accounts/user/",
     "/admin/accounts/user/add/",
     "/admin/accounts/accountevent/",
+    "/admin/accounts/invite/",
+    "/admin/accounts/invite/add/",
     "/admin/core/sitesetting/",
     "/admin/password_change/",
 ]

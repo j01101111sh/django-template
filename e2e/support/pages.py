@@ -1,5 +1,7 @@
 """Steps that several tests share."""
 
+from urllib.parse import urlsplit
+
 from playwright.sync_api import Page, expect
 
 from e2e.support.checks import check_page
@@ -40,3 +42,18 @@ def sign_in_to_admin(page: Page, username: str, password: str) -> None:
     page.get_by_role("button", name="Log in").click()
     expect(page.get_by_role("heading", name="Site administration")).to_be_visible()
     check_page(page)
+
+
+def create_invite(page: Page, note: str) -> str:
+    """Create an invite in the admin, and return the path of its link.
+
+    The browser has to be signed in to the admin.
+    """
+    visit(page, "/admin/accounts/invite/add/")
+    page.get_by_label("Note").fill(note)
+    page.get_by_role("button", name="Save", exact=True).click()
+    message = page.get_by_text("Copy this link now")
+    expect(message).to_be_visible()
+    check_page(page)
+    # The link has the site's own address, which is not the one under test.
+    return urlsplit(message.inner_text().split()[-1]).path
