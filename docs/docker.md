@@ -12,7 +12,7 @@ With SQLite and no Redis, everything is in one container and one volume:
 ```sh
 docker build --tag app .
 docker run --publish 8000:8000 --volume app-data:/data \
-  --env ALLOWED_HOSTS=localhost \
+  --env APP_BASE_URL=http://localhost:8000 \
   --env DATABASE_URL=sqlite:///db.sqlite3 \
   app
 ```
@@ -99,6 +99,8 @@ To replace `SECRET_KEY`, delete its file and restart. Do not delete
 `railway.json` builds this image and starts the entrypoint. Railway sets `PORT`, which
 Gunicorn uses.
 
+- Set `APP_BASE_URL` to the service's public address, such as
+  `https://NAME.up.railway.app`. See [base-url.md](base-url.md).
 - With Railway's PostgreSQL, set `SECRET_KEY` and `FIELD_ENCRYPTION_KEY` as variables.
   No volume is needed.
 - With SQLite, attach a volume at `/data`. Railway's volumes belong to root, so also set

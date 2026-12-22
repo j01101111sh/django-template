@@ -21,7 +21,7 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/app
       REDIS_URL: redis://redis:6379/0
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8000}
       DATA_DIR: /data
       PORT: "8000"
     ports:

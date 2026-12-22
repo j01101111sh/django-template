@@ -39,7 +39,7 @@ start_app() {
   local name="$prefix-$1"
   shift
   docker run --detach --name "$name" --publish 127.0.0.1::8000 \
-    --env ALLOWED_HOSTS=localhost "$@" "$image" >/dev/null
+    --env APP_BASE_URL=http://localhost "$@" "$image" >/dev/null
 }
 
 # base_url NAME: print the address of a container started by start_app.

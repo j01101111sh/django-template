@@ -119,7 +119,7 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: config.settings.prod
           SECRET_KEY: ci-only
-          ALLOWED_HOSTS: localhost
+          APP_BASE_URL: http://localhost
       - run: uv run pytest -n auto
       - name: Report coverage of the changed lines
         if: github.event_name == 'pull_request'

@@ -1,8 +1,24 @@
 """Settings for the test suite (pytest uses these)."""
 
-from config.env import env
-from config.settings.base import *  # noqa: F403  # extends the base settings
-from config.settings.base import LOGGING, TEMPLATES
+import os
+
+# Tests expect the defaults, whatever .env sets. The settings below read these when
+# they are imported, and a blank value wins over .env and counts as unset.
+for _name in (
+    "ADMIN_URL",
+    "APP_BASE_URL",
+    "CSP_REPORT_ONLY",
+    "EXTRA_ALLOWED_HOSTS",
+    "SECURE_HSTS_INCLUDE_SUBDOMAINS",
+    "SECURE_HSTS_PRELOAD",
+    "SECURE_HSTS_SECONDS",
+    "SECURE_SSL_REDIRECT",
+):
+    os.environ[_name] = ""
+
+from config.env import env  # noqa: E402  # after the loop above
+from config.settings.base import *  # noqa: E402, F403  # extends the base settings
+from config.settings.base import LOGGING, TEMPLATES  # noqa: E402  # as above
 
 # A fast, insecure hasher keeps user-creating tests quick. Never use it elsewhere.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

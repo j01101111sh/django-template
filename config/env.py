@@ -158,6 +158,7 @@ class Env:
         type_name: str,
         default: T,
         description: str,
+        required_in_prod: bool = False,
         secret: bool = False,
     ) -> T:
         """Read and register a variable that has a parser of its own.
@@ -169,6 +170,7 @@ class Env:
             type_name=type_name,
             default=default,
             description=description,
+            required_in_prod=required_in_prod,
             secret=secret,
         )
         return self._read(var, parser, default)

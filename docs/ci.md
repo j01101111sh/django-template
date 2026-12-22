@@ -20,10 +20,8 @@ always finish.
 `security` is not required because a newly published advisory would block pull
 requests that have nothing to do with it. Look at it when it fails.
 
-The deployment check ignores four warnings, for HSTS, the HTTPS redirect and
-secure cookies, because the project has no settings for them yet. Any other
-warning fails the job. The list is `PENDING_DEPLOY_WARNINGS` in
-`scripts/check.sh`.
+The deployment check runs with every HTTPS option on, and any warning fails it. See
+[security.md](security.md#checking-a-deployment).
 
 Two more workflows run beside CI. `codeql.yml` reports the `Analyze (python)` and
 `CodeQL` checks, which should also be required. `devcontainer.yml` creates the

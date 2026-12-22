@@ -13,7 +13,7 @@ from config.env import env
 
 PROD_ENV = {
     "SECRET_KEY": "test-only-key",  # nosec B105  # not a real secret
-    "ALLOWED_HOSTS": "example.com",
+    "APP_BASE_URL": "https://example.com",
     "DATABASE_URL": "sqlite://:memory:",
 }
 
@@ -46,7 +46,7 @@ class SettingsTests(SimpleTestCase):
         assert result.returncode != 0
         assert (
             "Missing required environment variables: "
-            "SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL" in result.stderr
+            "SECRET_KEY, APP_BASE_URL, DATABASE_URL" in result.stderr
         )
 
     def test_every_environment_needs_an_explicit_database(self) -> None:
@@ -91,7 +91,7 @@ class SettingsTests(SimpleTestCase):
             result = run_with_env(
                 "from config.settings import prod as s; "
                 "print(s.SECRET_KEY, s.DATABASES['default']['NAME'])",
-                ALLOWED_HOSTS="example.com",
+                APP_BASE_URL="https://example.com",
                 DATABASE_URL="sqlite:///db.sqlite3",
                 DATA_DIR=folder,
             )
@@ -125,6 +125,56 @@ class SettingsTests(SimpleTestCase):
                 result = run_with_env(code + show, **PROD_ENV)
                 assert result.returncode == 0, result.stderr
                 assert result.stdout.splitlines()[-1] == module
+
+    def test_address_decides_cookies_and_proxy_header(self) -> None:
+        """HTTPS turns on secure cookies and, unless refused, the proxy header."""
+        show = (
+            "from config.settings import prod as s; print(s.ALLOWED_HOSTS, "
+            "s.CSRF_TRUSTED_ORIGINS, s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE, "
+            "s.SECURE_PROXY_SSL_HEADER is not None, sep='|')"
+        )
+        for url, proxy, expected in (
+            ("https://a.com", "", "['a.com']|['https://a.com']|True|True|True"),
+            ("https://a.com", "false", "['a.com']|['https://a.com']|True|True|False"),
+            ("http://a.com:81", "", "['a.com']|['http://a.com:81']|False|False|False"),
+        ):
+            with self.subTest(url=url, proxy=proxy):
+                values = {"APP_BASE_URL": url, "TRUST_PROXY_HEADERS": proxy}
+                result = run_with_env(show, **(PROD_ENV | values))
+                assert result.returncode == 0, result.stderr
+                assert result.stdout.strip() == expected
+
+    def test_unusable_address_stops_startup(self) -> None:
+        """The error names the variable and the reason."""
+        values = PROD_ENV | {"APP_BASE_URL": "https://a.com/app"}
+        result = run_with_env("import config.settings.prod", **values)
+        assert result.returncode != 0
+        assert "APP_BASE_URL is invalid" in result.stderr
+        assert "without a path" in result.stderr
+
+    def test_admin_is_served_at_its_setting(self) -> None:
+        """``ADMIN_URL`` moves the admin, and nothing stays at ``/admin/``."""
+        result = run_with_env(
+            "import os; os.environ['DJANGO_SETTINGS_MODULE'] = 'config.settings.prod'; "
+            "import django; django.setup(); "
+            "from django.urls import is_valid_path, reverse; "
+            "print(reverse('admin:index'), bool(is_valid_path('/admin/')))",
+            **(PROD_ENV | {"ADMIN_URL": "/staff-7f3k"}),
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.strip() == "/staff-7f3k/ False"
+
+    def test_report_only_policy_blocks_nothing(self) -> None:
+        """``CSP_REPORT_ONLY`` moves the policy to the header that only reports."""
+        for value, expected in (("", "True False"), ("true", "False True")):
+            with self.subTest(value=value):
+                result = run_with_env(
+                    "from config.settings import prod as s; "
+                    "print(bool(s.SECURE_CSP), bool(s.SECURE_CSP_REPORT_ONLY))",
+                    **(PROD_ENV | {"CSP_REPORT_ONLY": value}),
+                )
+                assert result.returncode == 0, result.stderr
+                assert result.stdout.strip() == expected
 
     def test_whitenoise_directly_follows_security_middleware(self) -> None:
         """WhiteNoise must come straight after ``SecurityMiddleware``."""

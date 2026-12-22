@@ -34,9 +34,9 @@ add a line there.
 | `postgres` | `postgres:18` | `postgres:5432`, database `app`, user and password `postgres` |
 | `redis` | `redis:8` | `redis:6379` |
 
-`.devcontainer/compose.yaml` sets `DATABASE_URL`, `REDIS_URL`, `ALLOWED_HOSTS` and
-`CSRF_TRUSTED_ORIGINS` for the workspace. They win over the same names in `.env`, so
-change them in the Compose file. Put other settings in `.env` as usual.
+`.devcontainer/compose.yaml` sets `DATABASE_URL` and `REDIS_URL` for the
+workspace. They win over the same names in `.env`, so change them in the Compose file.
+Put other settings in `.env` as usual.
 
 `vscode` can use `sudo` without a password, for example to install a package. To keep
 a package after a rebuild, add it to the Dockerfile.
