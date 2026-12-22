@@ -74,7 +74,10 @@
             {% endblock content %}
         </main>
         <footer class="border-t border-line bg-surface">
-            <p class="mx-auto w-full max-w-page px-gutter py-4 text-center text-sm text-ink-muted md:px-6">©2026 {{ site_name }}</p>
+            <p class="mx-auto flex w-full max-w-page flex-wrap justify-center gap-x-4 px-gutter py-4 text-sm text-ink-muted md:px-6">
+                <span>©2026 {{ site_name }}</span>
+                {% include "ui/build_info.html#build_info" %}
+            </p>
         </footer>
         {% block extra_js %}
         {% endblock extra_js %}

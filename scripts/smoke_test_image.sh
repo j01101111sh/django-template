@@ -93,6 +93,10 @@ docker exec "$prefix-sqlite" sh -c 'test -s /data/db.sqlite3 && test -s /data/fi
   fail "the database or the encryption key is not in /data"
 docker exec "$prefix-sqlite" python manage.py check ||
   fail "a command run with docker exec does not work"
+version="$(docker exec "$prefix-sqlite" printenv APP_VERSION)"
+page="$(curl --silent --fail "$(base_url sqlite)/")"
+grep -qF "Version $version" <<<"$page" ||
+  fail "the footer does not show version $version"
 key="$(docker exec "$prefix-sqlite" sha256sum /data/secret_key)"
 ! docker logs "$prefix-sqlite" 2>&1 | grep '"level": "ERROR"' ||
   fail "the log has the errors above"

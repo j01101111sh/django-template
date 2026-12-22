@@ -5,6 +5,8 @@ The `Dockerfile` builds one image for production. It runs as the unprivileged us
 `uv.lock` and `package-lock.json`. The [front end](frontend.md) is built, and the static
 files collected, during the build.
 
+Each [release](releasing.md) publishes this image for amd64 and arm64.
+
 ## Running it
 
 With SQLite and no Redis, everything is in one container and one volume:
@@ -94,11 +96,19 @@ Set both variables if you run without a volume, or run containers on several ser
 To replace `SECRET_KEY`, delete its file and restart. Do not delete
 `field_encryption_key` while secret settings are saved.
 
+## Version
+
+The footer of every page and of the admin shows the version and the commit, such as
+`Version 1.2.3 (0ff8ff8)`. The build arguments `APP_VERSION` and `APP_COMMIT` set them.
+An image you build yourself without them shows `Version dev`.
+
 ## Railway
 
 `railway.json` builds this image and starts the entrypoint. Railway sets `PORT`, which
 Gunicorn uses.
 
+- The footer shows `Version dev` with the commit that Railway deployed, because Railway
+  builds the image itself.
 - Set `APP_BASE_URL` to the service's public address, such as
   `https://NAME.up.railway.app`. See [base-url.md](base-url.md).
 - Set `CLIENT_IP_HEADER=X-Real-IP`, so that failed sign-ins are limited per visitor. See

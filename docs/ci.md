@@ -23,10 +23,13 @@ requests that have nothing to do with it. Look at it when it fails.
 The deployment check runs with every HTTPS option on, and any warning fails it. See
 [security.md](security.md#checking-a-deployment).
 
-Two more workflows run beside CI. `codeql.yml` reports the `Analyze (python)` and
+Three more workflows run beside CI. `codeql.yml` reports the `Analyze (python)` and
 `CodeQL` checks, which should also be required. `devcontainer.yml` creates the
 [dev container](codespaces.md) and starts the site in it. It runs only when the
-container's files change, so it must not be required.
+container's files change, so it must not be required. `publish.yml`
+[publishes the image](releasing.md) from `main` and from version tags. On a pull request
+that changes the image it only builds and tests both platforms, so it must not be
+required either.
 
 ## Dependency updates
 
