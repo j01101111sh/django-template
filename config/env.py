@@ -150,6 +150,11 @@ class Env:
         )
         return self._read(var, parse_list, list(default))
 
+    def secret_values(self) -> list[str]:
+        """Return the value of every secret variable that is set, for redaction."""
+        values = (self._raw(var.name) for var in self._registry.values() if var.secret)
+        return [value.strip() for value in values if value is not None]
+
     def missing_required(self, *, production: bool) -> list[EnvVar]:
         """Return the required variables that are unset or empty.
 

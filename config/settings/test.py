@@ -7,8 +7,9 @@ from config.settings.base import LOGGING, TEMPLATES
 # A fast, insecure hasher keeps user-creating tests quick. Never use it elsewhere.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
-# Tests write no log files.
-LOGGING["handlers"]["file"] = {"class": "logging.NullHandler"}
+# Tests check logs with caplog, and report no errors whatever .env says.
+LOGGING["handlers"]["console"] = {"class": "logging.NullHandler"}
+SENTRY_DSN = ""
 
 # django_coverage_plugin measures templates only when template debugging is on.
 TEMPLATES[0]["OPTIONS"]["debug"] = True

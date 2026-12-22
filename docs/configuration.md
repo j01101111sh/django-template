@@ -15,9 +15,9 @@ The app refuses to start when a variable marked as required is missing.
 | `ALLOWED_HOSTS` | list | empty | in production | Comma-separated host names the site is served from. |
 | `CSRF_TRUSTED_ORIGINS` | list | empty | no | Comma-separated origins, with scheme, trusted for unsafe requests such as form posts. |
 | `DATABASE_URL` | str | empty | yes, unless `PGDATABASE` is set | Database connection URL: postgres://user:password@host:5432/name for PostgreSQL, or sqlite:///db.sqlite3 for SQLite. Wins over the PG* variables. |
-| `LOG_BACKUP_COUNT` | int | `720` | no | Number of rotated log files to keep. |
-| `LOG_BACKUP_INTERVAL_HOURS` | int | `1` | no | Hours between log file rotations. |
-| `LOG_LEVEL` | str | `WARNING` | no | Lowest level written to the log file: DEBUG, INFO, WARNING, ERROR or CRITICAL. |
+| `LOG_FORMAT` | str | empty | no | text or json. When empty: json in production, text elsewhere. |
+| `LOG_LEVEL` | str | `INFO` | no | Lowest level to log: DEBUG, INFO, WARNING, ERROR or CRITICAL. |
+| `LOG_LEVELS` | list | empty | no | Comma-separated levels for single loggers, such as blog=DEBUG,django.request=ERROR. They win over LOG_LEVEL. |
 | `PGDATABASE` | str | empty | no | PostgreSQL database name. Used with the other PG* variables when DATABASE_URL is not set. |
 | `PGHOST` | str | empty | no | PostgreSQL host. |
 | `PGPASSWORD` | str | empty | no | PostgreSQL password. |
@@ -25,4 +25,6 @@ The app refuses to start when a variable marked as required is missing.
 | `PGUSER` | str | empty | no | PostgreSQL user. |
 | `REDIS_URL` | str | empty | no | Redis connection URL for the cache, such as redis://host:6379/0. When empty, the cache is a database table. |
 | `SECRET_KEY` | str | *(secret)* | in production | Django secret key used for signing. Changing it logs everyone out. |
+| `SENTRY_DSN` | str | empty | no | Sentry project DSN. When empty, no errors are reported. |
 | `SITE_NAME` | str | `Django Template` | no | Display name shown in page titles, the navigation bar and the footer. |
+| `SLOW_REQUEST_MS` | int | `2000` | no | Requests that take at least this many milliseconds log a summary line. 0 logs every request. |
