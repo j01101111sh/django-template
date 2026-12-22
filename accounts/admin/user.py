@@ -6,10 +6,12 @@ from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 
 from accounts.models import AccountEventKind, User
+from accounts.services.account_notices import tell_password_changed
 from accounts.services.audit_log import record_event
 from accounts.services.reset_links import create_link_as_staff
 
@@ -89,13 +91,14 @@ class UserAdmin(DjangoUserAdmin):
         )
 
     @override
+    @transaction.atomic
     def user_change_password(
         self,
         request: HttpRequest,
         id: str,
         form_url: str = "",
     ) -> HttpResponse:
-        """Record that a member of staff changed the password."""
+        """Record that a member of staff changed the password, and tell the user."""
         response = super().user_change_password(request, id, form_url)
         # Django redirects after a change, and shows the form again after an error.
         if request.method == "POST" and isinstance(response, HttpResponseRedirect):
@@ -105,4 +108,5 @@ class UserAdmin(DjangoUserAdmin):
                 actor=request.user,
                 request=request,
             )
+            tell_password_changed(User.objects.get(pk=id))
         return response

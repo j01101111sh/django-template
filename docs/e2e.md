@@ -6,6 +6,7 @@ production [image](docker.md) with PostgreSQL and Redis. `uv run pytest` leaves 
 | File | What it does |
 | --- | --- |
 | `test_accounts.py` | invites a visitor in the admin, signs up with the link, signs in and out, and gets both forms wrong |
+| `test_notifications.py` | changes a password, reads the notification about it and switches that kind off |
 | `test_blog.py` | publishes an announcement and a draft in the admin, then reads the site as a visitor |
 | `test_admin.py` | opens each kind of admin page, and checks that visitors have to sign in |
 | `test_checks.py` | makes each problem listed below happen, and checks that it is noticed |

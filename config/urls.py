@@ -8,6 +8,7 @@ urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
     path("", include("core.urls")),
     path("users/", include("accounts.urls")),
+    path("notifications/", include("notifications.urls")),
     path("blog/", include("blog.urls", namespace="blog")),
 ]
 

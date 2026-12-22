@@ -36,6 +36,8 @@ Change one and restart.
 | `LOG_FORMAT` | str | empty | no | text or json. When empty: json in production, text elsewhere. |
 | `LOG_LEVEL` | str | `INFO` | no | Lowest level to log: DEBUG, INFO, WARNING, ERROR or CRITICAL. |
 | `LOG_LEVELS` | list | empty | no | Comma-separated levels for single loggers, such as blog=DEBUG,django.request=ERROR. They win over LOG_LEVEL. |
+| `NOTIFICATION_MAX_AGE_DAYS` | int | `90` | no | Days to keep a notification, read or not. Older ones are deleted when the same person gets a new one. 0 keeps them. |
+| `NOTIFICATION_MAX_PER_USER` | int | `200` | no | Notifications to keep for each person. A new one replaces the oldest. 0 sets no limit. |
 | `PGDATABASE` | str | empty | no | PostgreSQL database name. Used with the other PG* variables when DATABASE_URL is not set. |
 | `PGHOST` | str | empty | no | PostgreSQL host. |
 | `PGPASSWORD` | str | empty | no | PostgreSQL password. |
@@ -63,5 +65,6 @@ wins, and locks the setting in the admin. See [Runtime settings](runtime-setting
 | Variable | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `FEATURE_ANNOUNCEMENTS` | bool | `true` | no | Whether announcements are available. When off, their pages return 404 and their links are hidden. Saved posts are kept. |
+| `FEATURE_NOTIFICATIONS` | bool | `true` | no | Whether people get in-app notifications. When off, none are created, their pages return 404 and the bell is hidden. Existing ones are kept. |
 | `REGISTRATION_MODE` | str | `invite_only` | no | Who can create an account: invite_only (people with an invite link), open (anyone) or disabled (nobody). |
 | `SITE_NAME` | str | `Django Template` | no | Display name shown in page titles, the navigation bar and the footer. |

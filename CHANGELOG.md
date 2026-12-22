@@ -9,6 +9,7 @@ What changed for people who run or build on this project. The format follows
 
 ### Added
 
+- In-app notifications, with an unread count in the header and a switch for each kind.
 - A self-hosting guide, a guide to starting a project, and a documentation site that can be
   published to GitHub Pages.
 - The first administrator from environment variables or a one-time setup link, invite links,

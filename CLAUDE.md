@@ -9,8 +9,8 @@ front end build and a Docker image. Projects start from it, so keep it general.
   Python packages are managed with `uv`.
 - PostgreSQL and Redis are the defaults, but a project may choose SQLite or skip Redis.
   Code must work with both. See `docs/database-and-cache.md`.
-- Apps are at the repository root: `core` (shared parts), `accounts` and `blog`
-  (announcements). Settings and startup code are in `config/`.
+- Apps are at the repository root: `core` (shared parts), `accounts`,
+  `notifications` and `blog` (announcements). Settings and startup code are in `config/`.
 - Apps use packages (`models/`, `views/`, `forms/`, `services/`, `tests/`) with one module
   per model, view, form or service.
 - Never put the product name in a package, module or app name. It comes from the
