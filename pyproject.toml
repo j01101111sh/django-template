@@ -25,7 +25,9 @@ dev = [
     "django-coverage-plugin>=3.2.2",
     "django-types>=0.25.0",
     "factory-boy>=3.3.3",
+    "furo>=2025.12.19",
     "honcho>=2.0.0",
+    "myst-parser>=5.2.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
@@ -35,6 +37,7 @@ dev = [
     "pytest-xdist>=3.9.0",
     "pyyaml>=6.0.5",
     "ruff>=0.17.8",
+    "sphinx>=9.2.0",
     "time-machine>=3.6.0",
     "ty>=1.5.0",
     "types-markdown>=3.11.4.20261217",
@@ -161,6 +164,7 @@ core = "ctrace"
 branch = true
 source = ["."]
 omit = [
+    "docs/*",
     "e2e/*",
     "*/migrations/*",
     "*/tests/*",
@@ -202,6 +206,7 @@ coverage-xml = "coverage.xml"
 compare-branch = "origin/main"  # Or your default branch
 fail-under = 0
 ignore-files = [
+    "docs/*",
     "e2e/*",
     "*/migrations/*",
     "*/tests/*",
