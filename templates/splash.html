@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}
-    Welcome | [PROJECT NAME]
+    Welcome | {{ site_name }}
 {% endblock title %}
 {% block body_class %}
     bg-dark text-white
@@ -9,7 +9,7 @@
 {% block content %}
     <div class="container">
         <div class="splash-container">
-            <h1 class="display-1 fw-bold">[PROJECT NAME]</h1>
+            <h1 class="display-1 fw-bold">{{ site_name }}</h1>
             <p class="lead mb-4">Your ultimate something for stuff.</p>
         </div>
     </div>

@@ -1,0 +1,51 @@
+import secrets
+
+from django.test import TestCase
+from django.urls import reverse
+
+from accounts.tests.factories import UserFactory
+
+
+class LoginViewTests(TestCase):
+    def test_login_page_renders(self) -> None:
+        """Test that the login page renders correctly."""
+        response = self.client.get(reverse("login"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "registration/login.html")
+        self.assertContains(response, "Log In")
+
+    def test_login_successful(self) -> None:
+        """Test that a user can log in with valid credentials."""
+        # Create a user using the factory
+        user, password = UserFactory.create(username="login_user")
+
+        url = reverse("login")
+        data = {
+            "username": user.username,
+            "password": password,
+        }
+        response = self.client.post(url, data)
+
+        # Should redirect to LOGIN_REDIRECT_URL (default "/")
+        self.assertRedirects(response, "/")
+
+        # Check that the user is authenticated in the session
+        self.assertTrue(int(self.client.session["_auth_user_id"]) == user.pk)
+
+    def test_login_failure(self) -> None:
+        """Test that login fails with invalid credentials."""
+        user, _ = UserFactory.create(username="fail_user")
+
+        url = reverse("login")
+        data = {
+            "username": user.username,
+            "password": secrets.token_urlsafe(16),
+        }
+        response = self.client.post(url, data)
+
+        # Should return 200 (re-render form) instead of redirect
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "registration/login.html")
+
+        # Ensure user is NOT logged in
+        self.assertNotIn("_auth_user_id", self.client.session)

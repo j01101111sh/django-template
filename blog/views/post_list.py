@@ -1,11 +1,8 @@
-import logging
-
 from django.db.models import QuerySet
 from django.views.generic import ListView
 
 from blog.models import Post
-
-logger = logging.getLogger(__name__)
+from blog.services.post_access import visible_posts
 
 
 class PostListView(ListView):
@@ -23,6 +20,4 @@ class PostListView(ListView):
         """
         Return only published posts, unless the user is staff.
         """
-        if self.request.user.is_staff:
-            return Post.objects.all()
-        return Post.objects.filter(is_published=True)
+        return visible_posts(self.request.user)

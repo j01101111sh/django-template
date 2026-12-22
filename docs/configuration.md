@@ -24,3 +24,4 @@ Production refuses to start when a variable marked as required is missing.
 | `PGPORT` | int | `5432` | no | PostgreSQL port. |
 | `PGUSER` | str | empty | no | PostgreSQL user. |
 | `SECRET_KEY` | str | *(secret)* | yes | Django secret key used for signing. Changing it logs everyone out. |
+| `SITE_NAME` | str | `Django Template` | no | Display name shown in page titles, the navigation bar and the footer. |

@@ -6,6 +6,8 @@ from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
+from blog.services.authors import can_author_posts
+
 if TYPE_CHECKING:
     # This explicit type hint fixes the [no-any-return] error
     # by telling mypy that objects returns Post instances.
@@ -63,7 +65,7 @@ class Post(models.Model):
         """
         Save the post, ensuring the author is a staff member.
         """
-        if not self.author.is_staff:
+        if not can_author_posts(self.author):
             raise ValidationError(_("Only staff members can create posts."))
         super().save(*args, **kwargs)
 
