@@ -13,4 +13,5 @@ class AccountsConfig(AppConfig):
     @override
     def ready(self) -> None:
         """Import signals when the app is ready."""
+        import accounts.checks  # registers the system checks
         import accounts.signals  # noqa: F401  # registers the signal receivers

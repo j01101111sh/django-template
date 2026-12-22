@@ -38,7 +38,8 @@ class ProfileEditViewTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(self.url)
         assert list(response.context["form"].fields) == ["bio", "location", "website"]
-        self.assertNotContains(response, "password")
+        self.assertNotContains(response, self.user.password)
+        self.assertNotContains(response, 'name="password"')
 
     def test_update_profile_success(self) -> None:
         """Test that a user can successfully update their profile."""

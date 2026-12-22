@@ -3,7 +3,7 @@
 import pytest
 from django.core.exceptions import ImproperlyConfigured
 
-from config.hardening import check_https_options, parse_admin_url
+from config.hardening import check_https_options, parse_admin_url, parse_header_name
 
 
 @pytest.mark.parametrize(
@@ -60,3 +60,10 @@ def test_contradictions_name_the_variable() -> None:
         _check(subdomains=True)
     with pytest.raises(ImproperlyConfigured, match="PRELOAD needs"):
         _check(seconds=3600, preload=True)
+
+
+def test_a_header_name_is_checked() -> None:
+    """A header's value in place of its name is refused at startup."""
+    assert parse_header_name(" X-Real-IP ") == "X-Real-IP"
+    with pytest.raises(ValueError, match="name of a header"):
+        parse_header_name("192.0.2.1")

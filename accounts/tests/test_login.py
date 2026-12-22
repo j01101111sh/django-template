@@ -18,6 +18,11 @@ class LoginViewTests(TestCase):
         self.assertTemplateUsed(response, "registration/login.html")
         self.assertContains(response, "Log In")
 
+    def test_login_page_shows_the_site_name(self) -> None:
+        """The page has the site's name, not the host that Django would show."""
+        response = self.client.get(reverse("login"))
+        self.assertContains(response, "Log In - Django Template")
+
     def test_login_successful(self) -> None:
         """Test that a user can log in with valid credentials."""
         # Create a user using the factory

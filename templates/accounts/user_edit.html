@@ -15,5 +15,10 @@
                 <button class="btn btn-primary" type="submit">Save Changes</button>
             </div>
         </form>
+        <h2 class="mt-4 text-lg font-semibold">Account</h2>
+        <div class="card flex flex-wrap gap-2">
+            <a href="{% url 'password_change' %}" class="btn btn-secondary">Change Password</a>
+            <a href="{% url 'account_delete' %}" class="btn btn-secondary">Delete Account</a>
+        </div>
     </section>
 {% endblock content %}

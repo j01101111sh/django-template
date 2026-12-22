@@ -17,12 +17,18 @@ Change one and restart.
 | --- | --- | --- | --- | --- |
 | `ADMIN_URL` | str | `admin/` | no | URL path of the admin. |
 | `APP_BASE_URL` | url | `http://localhost:8000` | in production | The address people use to reach the site, such as https://www.example.com. Allowed hosts, trusted origins, secure cookies and proxy settings follow from it. |
+| `CLIENT_IP_HEADER` | str | empty | no | Header in which the proxy passes on the visitor's IP address, such as X-Forwarded-For or X-Real-IP. An https site without it has no limit per address. |
 | `CSP_REPORT_ONLY` | bool | `false` | no | Whether browsers only report what the content security policy would block, in their console. For finding problems. |
 | `DATABASE_URL` | str | empty | yes, unless `PGDATABASE` is set | Database connection URL: postgres://user:password@host:5432/name for PostgreSQL, or sqlite:///db.sqlite3 for SQLite, in DATA_DIR. Wins over the PG* variables. |
 | `DATA_DIR` | str | empty | no | Directory for generated secret keys and a SQLite database. When empty, the project folder. The Docker image sets it to /data. |
 | `DB_WAIT_SECONDS` | int | `60` | no | How long a starting container waits for PostgreSQL, in seconds. |
+| `DEFAULT_FROM_EMAIL` | str | `webmaster@localhost` | no | Sender of the mail that the app sends. |
+| `EMAIL_URL` | str | empty | no | Mail server: smtp://user:password@host:587 or smtps://user:password@host:465, or console: to print mail. When empty, the app sends no mail and password reset by email is off. |
 | `EXTRA_ALLOWED_HOSTS` | list | empty | no | Comma-separated other hosts that reach the same site, each with an optional port. |
 | `FIELD_ENCRYPTION_KEY` | str | empty | no | Fernet key that encrypts secret runtime settings in the database. Needed only to save one. Saved secrets are unreadable without it. The Docker image generates one when it is empty and DATA_DIR is on a volume. |
+| `LOGIN_FAILURE_WINDOW_SECONDS` | int | `900` | no | How long failed sign-ins count, in seconds. A lockout ends when the first of them is this old. |
+| `LOGIN_MAX_FAILURES_PER_IP` | int | `20` | no | Failed sign-ins after which an IP address is locked out. |
+| `LOGIN_MAX_FAILURES_PER_USERNAME` | int | `5` | no | Failed sign-ins after which a username is locked out. |
 | `LOG_FORMAT` | str | empty | no | text or json. When empty: json in production, text elsewhere. |
 | `LOG_LEVEL` | str | `INFO` | no | Lowest level to log: DEBUG, INFO, WARNING, ERROR or CRITICAL. |
 | `LOG_LEVELS` | list | empty | no | Comma-separated levels for single loggers, such as blog=DEBUG,django.request=ERROR. They win over LOG_LEVEL. |

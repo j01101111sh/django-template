@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Delete Account - {{ site_name }}
+{% endblock title %}
+{% block content %}
+    <section class="mx-auto flex w-full max-w-md flex-col gap-4">
+        <h1 class="text-2xl font-bold">Delete Account</h1>
+        <p>
+            This deletes the account <strong>{{ user.get_username }}</strong> and its profile for good. It cannot be undone.
+        </p>
+        <form method="post" class="card flex flex-col gap-4">
+            {% csrf_token %}
+            {% include "ui/form_fields.html#form_fields" %}
+
+            <div class="flex justify-between gap-2">
+                <a href="{% url 'profile_edit' %}" class="btn btn-secondary">Cancel</a>
+                <button class="btn btn-danger" type="submit">Delete My Account</button>
+            </div>
+        </form>
+    </section>
+{% endblock content %}

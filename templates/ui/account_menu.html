@@ -1,0 +1,64 @@
+{% comment %}
+The signed-in user's links: a button with a menu for the header, and the plain list
+that the menu on small screens shows. The button uses the HTML popover attribute, so
+it works without any script and closes on Escape or an outside click.
+{% endcomment %}
+{% partialdef account_links %}
+    <p class="px-3 pb-1 text-sm text-ink-muted">
+        Logged in as <strong class="wrap-anywhere text-ink">{{ user.get_username }}</strong>
+    </p>
+    <ul class="flex flex-col gap-1">
+        <li>
+            <a href="{% url 'user_detail' user.get_username %}"
+               class="flex min-h-tap items-center rounded-md px-3 text-sm font-medium no-underline hover:bg-surface-muted">Profile</a>
+        </li>
+        <li>
+            <a href="{% url 'profile_edit' %}"
+               class="flex min-h-tap items-center rounded-md px-3 text-sm font-medium no-underline hover:bg-surface-muted">Edit profile</a>
+        </li>
+        <li>
+            <a href="{% url 'password_change' %}"
+               class="flex min-h-tap items-center rounded-md px-3 text-sm font-medium no-underline hover:bg-surface-muted">Change password</a>
+        </li>
+        {% if user.is_staff %}
+            <li>
+                <a href="{% url 'admin:index' %}"
+                   class="flex min-h-tap items-center rounded-md px-3 text-sm font-medium no-underline hover:bg-surface-muted">Site admin</a>
+            </li>
+        {% endif %}
+        <li class="mt-1 border-t border-line pt-1">
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit"
+                        class="flex min-h-tap w-full items-center rounded-md px-3 text-left text-sm font-medium hover:bg-surface-muted">
+                    Log out
+                </button>
+            </form>
+        </li>
+    </ul>
+{% endpartialdef %}
+{% partialdef account_menu %}
+    <button type="button"
+            class="btn btn-secondary hidden md:inline-flex"
+            popovertarget="account-menu"
+            aria-label="Account menu for {{ user.get_username }}">
+        <span class="max-w-40 truncate">{{ user.get_username }}</span>
+        <svg aria-hidden="true"
+             class="size-4 shrink-0"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="M6 9l6 6 6-6" />
+        </svg>
+    </button>
+    {# In the top layer it is placed against the page, so `right` repeats the header's margin. #}
+    <nav id="account-menu"
+         popover
+         aria-label="Account"
+         class="absolute inset-auto top-16 right-[calc(max(0px,(100%-var(--container-page))/2)+1.5rem)] m-0 w-64 rounded-lg border border-line bg-surface p-2 text-ink shadow-xl">
+        {% partial account_links %}
+    </nav>
+{% endpartialdef %}

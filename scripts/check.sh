@@ -33,6 +33,7 @@ check_deploy() {
   DJANGO_SETTINGS_MODULE=config.settings.prod \
     SECRET_KEY=check-only-9f2b7d41c6e84a05b3d8e17f6a2c90d5b4e3f1a87c6d5e2f \
     APP_BASE_URL=https://example.com \
+    CLIENT_IP_HEADER=X-Forwarded-For \
     SECURE_HSTS_SECONDS=31536000 \
     SECURE_HSTS_INCLUDE_SUBDOMAINS=true \
     SECURE_HSTS_PRELOAD=true \

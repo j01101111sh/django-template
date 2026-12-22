@@ -22,6 +22,18 @@ def parse_admin_url(raw: str) -> str:
     return f"{path}/"
 
 
+def parse_header_name(raw: str) -> str:
+    """Return the name of an HTTP header.
+
+    Raises:
+        ValueError: If ``raw`` is not one, for example because it holds an address.
+    """
+    name = raw.strip()
+    if not re.fullmatch(r"[A-Za-z0-9-]+", name):
+        raise ValueError("use the name of a header, such as X-Forwarded-For")
+    return name
+
+
 def check_https_options(
     *,
     https: bool,

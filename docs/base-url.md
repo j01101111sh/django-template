@@ -46,7 +46,11 @@ add:
 ```nginx
 proxy_set_header Host $host;
 proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header X-Forwarded-For $remote_addr;
 ```
+
+Also set `CLIENT_IP_HEADER`, so that
+[failed sign-ins are limited per visitor](accounts.md#the-visitors-address-behind-a-proxy).
 
 If no proxy sets the header, set `TRUST_PROXY_HEADERS=false`.
 
