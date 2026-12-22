@@ -49,7 +49,7 @@ def test_list_shows_every_setting_and_its_source(
     page = admin_client.get(LIST_URL).content.decode()
     assert "From env" in page
     assert "Environment" in page
-    assert "Locked" in page
+    assert "(locked)" in page
     assert "add/?key=SITE_NAME" not in page
     assert "Default" in page
     assert "add/?key=FEATURE_ANNOUNCEMENTS" in page
@@ -150,6 +150,11 @@ def test_secret_without_an_encryption_key_is_a_form_error(
 
 def test_permissions_are_respected(client: Client) -> None:
     """Staff need a permission to see the list, and another to change it."""
+    for url in (LIST_URL, f"{ADD_URL}SITE_NAME"):
+        assert client.get(url)["Location"].startswith("/admin/login/")
+    member, _ = UserFactory.create()
+    client.force_login(member)
+    assert client.get(LIST_URL)["Location"].startswith("/admin/login/")
     user, _ = UserFactory.create(is_staff=True)
     client.force_login(user)
     assert client.get(LIST_URL).status_code == 403

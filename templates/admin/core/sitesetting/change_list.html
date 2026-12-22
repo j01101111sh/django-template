@@ -21,8 +21,6 @@
                 <tr>
                     <th scope="col">Setting</th>
                     <th scope="col">Value</th>
-                    <th scope="col">Source</th>
-                    <th scope="col">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -32,10 +30,12 @@
                             {{ row.key }}
                             <div class="help">{{ row.description }}</div>
                         </th>
-                        <td>{{ row.value }}</td>
-                        <td>{{ row.source|capfirst }}</td>
                         <td>
-                            {% if row.locked %}Locked{% endif %}
+                            {{ row.value }}
+                            <div class="help">
+                                {{ row.source|capfirst }}
+                                {% if row.locked %}(locked){% endif %}
+                            </div>
                             {% if row.edit_url %}<a href="{{ row.edit_url }}">Change</a>{% endif %}
                             {% if row.reset_url %}<a href="{{ row.reset_url }}">Reset</a>{% endif %}
                         </td>
