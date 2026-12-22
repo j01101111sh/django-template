@@ -55,4 +55,8 @@ For a site that runs a version of the template from before December 2026:
   [pull request 104](https://github.com/j01101111sh/django-template/pull/104).
 - **With SQLite in Docker,** mount a volume at `/data`. See
   [docker.md](docs/docker.md#the-data-volume).
+- **Without Redis,** the cache moves to a new table, `database_cache`. `migrate` creates
+  it, and a Docker container runs that when it starts. The cache starts empty, which also
+  ends sign-in lockouts. Once every process runs the new version, delete the old table:
+  `DROP TABLE my_cache_table;`
 - Everyone is logged out once.
