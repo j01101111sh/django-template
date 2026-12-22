@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-export E2E_IMAGE="${1:?Usage: scripts/e2e.sh IMAGE [pytest arguments]}"
+export APP_IMAGE="${1:?Usage: scripts/e2e.sh IMAGE [pytest arguments]}"
 shift
 
 results=e2e-results
@@ -18,7 +18,7 @@ export HTTP_PORT=0 APP_BASE_URL=http://localhost
 
 compose() {
   docker compose --project-name "e2e-$$" --env-file /dev/null \
-    --file compose.yaml --file e2e/compose.yaml "$@"
+    --file compose.yaml --file compose.image.yaml "$@"
 }
 
 cleanup() {

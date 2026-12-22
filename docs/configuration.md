@@ -17,6 +17,8 @@ Change one and restart.
 | --- | --- | --- | --- | --- |
 | `ADMIN_URL` | str | `admin/` | no | URL path of the admin. |
 | `APP_BASE_URL` | url | `http://localhost:8000` | in production | The address people use to reach the site, such as https://www.example.com. Allowed hosts, trusted origins, secure cookies and proxy settings follow from it. |
+| `APP_COMMIT` | str | empty | no | Git commit of the running image. The image build sets it; do not set it yourself. |
+| `APP_VERSION` | str | `dev` | no | Version of the running image, such as 1.2.3 or edge. The image build sets it; do not set it yourself. |
 | `CLIENT_IP_HEADER` | str | empty | no | Header in which the proxy passes on the visitor's IP address, such as X-Forwarded-For or X-Real-IP. An https site without it has no limit per address. |
 | `CSP_REPORT_ONLY` | bool | `false` | no | Whether browsers only report what the content security policy would block, in their console. For finding problems. |
 | `DATABASE_URL` | str | empty | yes, unless `PGDATABASE` is set | Database connection URL: postgres://user:password@host:5432/name for PostgreSQL, or sqlite:///db.sqlite3 for SQLite, in DATA_DIR. Wins over the PG* variables. |
@@ -38,6 +40,7 @@ Change one and restart.
 | `PGPORT` | int | `5432` | no | PostgreSQL port. |
 | `PGUSER` | str | empty | no | PostgreSQL user. |
 | `PORT` | int | `8000` | no | Port that Gunicorn listens on. |
+| `RAILWAY_GIT_COMMIT_SHA` | str | empty | no | Git commit that Railway deployed. Railway sets it, and it is used when APP_COMMIT is empty. |
 | `REDIS_URL` | str | empty | no | Redis connection URL for the cache, such as redis://host:6379/0. When empty, the cache is a database table. |
 | `SECRET_KEY` | str | *(secret)* | in production | Django secret key used for signing. Changing it logs everyone out. The Docker image generates one when it is empty. |
 | `SECURE_HSTS_INCLUDE_SUBDOMAINS` | bool | `false` | no | Whether HSTS also covers every subdomain of the site's host. |

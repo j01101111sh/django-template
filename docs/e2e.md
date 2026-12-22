@@ -43,7 +43,7 @@ docker build --tag app:e2e .
 scripts/e2e.sh app:e2e
 ```
 
-The script starts `compose.yaml` with that image on a free port, creates an
+The script starts `compose.yaml` and `compose.image.yaml` on a free port, creates an
 administrator with a random password, runs the tests, and deletes the stack with its
 data. A stack that is already running is not touched. Build the image again after every
 change to the site; a change to the tests alone does not need it.

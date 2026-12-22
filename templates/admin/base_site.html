@@ -9,3 +9,6 @@
           type="image/svg+xml"
           href="{% static 'images/favicon.svg' %}" />
 {% endblock extrahead %}
+{% block footer %}
+    {% include "ui/build_info.html#build_info" %}
+{% endblock footer %}
