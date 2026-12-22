@@ -42,7 +42,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      - run: uv run mypy --strict .
+      - run: uv run ty check --output-format github
 
   pytest:
     name: pytest (${{ matrix.database }})
@@ -124,9 +124,9 @@ jobs:
             pre-commit-${{ runner.os }}-
       - run: uv run pre-commit run --all-files --show-diff-on-failure --color always
         env:
-          # ruff and mypy have their own jobs. The branch hook blocks local
+          # ruff and ty have their own jobs. The branch hook blocks local
           # commits to main, and this job also runs on main.
-          SKIP: ruff,ruff-format,mypy,no-commit-to-branch
+          SKIP: ruff,ruff-format,ty,no-commit-to-branch
 
   security:
     name: security

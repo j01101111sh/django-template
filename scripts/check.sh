@@ -30,9 +30,9 @@ export_runtime_requirements() {
 }
 
 check_pre_commit() {
-  # ruff, ruff-format and mypy are separate steps. The branch hook guards
+  # ruff, ruff-format and ty are separate steps. The branch hook guards
   # commits to main; it says nothing about the code.
-  SKIP=ruff,ruff-format,mypy,no-commit-to-branch \
+  SKIP=ruff,ruff-format,ty,no-commit-to-branch \
     uv run pre-commit run --all-files --show-diff-on-failure
 }
 
@@ -78,7 +78,7 @@ run_step() {
     lock) uv lock --check ;;
     ruff) uv run ruff check . ;;
     format) uv run ruff format --check --diff . ;;
-    types) uv run mypy --strict . ;;
+    types) uv run ty check ;;
     pre-commit) check_pre_commit ;;
     django) uv run python manage.py check --fail-level WARNING ;;
     migrations) uv run python manage.py makemigrations --check --dry-run ;;
