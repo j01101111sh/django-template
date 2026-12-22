@@ -1,0 +1,52 @@
+name: Spike
+description: A time-boxed investigation that ends in a decision record.
+title: "Spike: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Title it `Spike: <decision to make>`. The output is a decision record in `docs/adr/`.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: The decision to make, the constraints, and any current leaning.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options to compare
+      description: The candidates the decision record must weigh, with links.
+  - type: input
+    id: time-box
+    attributes:
+      label: Time box
+      description: When to stop and decide with what is known.
+      placeholder: "1 day"
+    validations:
+      required: true
+  - type: input
+    id: depends-on
+    attributes:
+      label: Depends on
+      description: Issues that must land first, or "None".
+      placeholder: "#12, #15"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: What the decision record must cover, plus any prototype.
+      value: |
+        - [ ] A decision record in `docs/adr/` states the decision and is in the index
+        - [ ]
+    validations:
+      required: true
+  - type: checkboxes
+    id: definition-of-done
+    attributes:
+      label: Definition of Done
+      options:
+        - label: The pull request will meet the Definition of Done (`docs/definition-of-done.md`)
