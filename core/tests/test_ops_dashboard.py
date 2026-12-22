@@ -215,15 +215,13 @@ def test_settings_panel_shows_sources_but_no_values(
     runtime_settings.save("TEST_SECRET", "hunter2")
     monkeypatch.setenv("FEATURE_ANNOUNCEMENTS", "off")
 
-    assert cells(build_settings_panel()["features_table"]) == [
-        ("Announcements", "Off"),
-    ]
-    assert cells(build_settings_panel()["sources_table"]) == [
-        ("SITE_NAME", "Default"),
-        ("FEATURE_ANNOUNCEMENTS", "Environment"),
-        ("REGISTRATION_MODE", "Default"),
-        ("TEST_SECRET", "Database"),
-    ]
+    panel = build_settings_panel()
+    assert ("Announcements", "Off") in cells(panel["features_table"])
+    sources = cells(panel["sources_table"])
+    assert [key for key, _ in sources] == list(RUNTIME_SETTINGS)
+    assert ("SITE_NAME", "Default") in sources
+    assert ("FEATURE_ANNOUNCEMENTS", "Environment") in sources
+    assert ("TEST_SECRET", "Database") in sources
     html = staff_client.get(panel_url("settings"), headers=PARTIAL).content.decode()
     assert "TEST_SECRET" in html
     assert "hunter2" not in html

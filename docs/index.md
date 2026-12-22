@@ -32,6 +32,7 @@ runtime-settings
 database-and-cache
 security
 health
+operations-dashboard
 logging
 error-reporting
 ```
