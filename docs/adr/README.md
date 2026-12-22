@@ -30,6 +30,7 @@ project chooses differently, supersede the record instead of deleting it.
 | --- | --- | --- | --- |
 | [0001](0001-frontend-build-with-vite.md) | Build the front end with Vite | Accepted | #85 |
 | [0002](0002-static-checks-with-ruff-and-ty.md) | Static checks with ruff, strict ty and django-types | Accepted | #78, #103 |
-| [0003](0003-task-backend-and-scheduler.md) | Run tasks from the database, with an in-house scheduler | Accepted | #90 |
+| [0003](0003-task-backend-and-scheduler.md) | Run tasks from the database, with an in-house scheduler | Superseded by [0006](0006-no-task-worker-or-scheduler.md) | Never built |
 | [0004](0004-partial-updates-with-htmx.md) | Partial page updates with htmx 4 | Accepted | #85 |
 | [0005](0005-configurable-database-and-cache.md) | Support SQLite and running without Redis | Accepted | #76 |
+| [0006](0006-no-task-worker-or-scheduler.md) | Do without a task worker and scheduler | Accepted | Nothing to build |
