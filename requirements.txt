@@ -21,9 +21,9 @@ nh3==0.3.5
     # via django-template
 packaging==26.4
     # via gunicorn
-psycopg==3.3.4
+psycopg==3.3.10
     # via django-template
-psycopg-binary==3.3.4 ; implementation_name != 'pypy'
+psycopg-binary==3.3.10 ; implementation_name != 'pypy'
     # via psycopg
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
