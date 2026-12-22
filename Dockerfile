@@ -5,7 +5,7 @@
 # two results, so Node, uv and their caches never reach the final image.
 
 # Image tags are written out, not passed as build arguments, so Dependabot updates them.
-FROM ghcr.io/astral-sh/uv:0.11.32 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
 # Keep the version in step with .python-version.
 FROM python:3.15-slim-trixie AS base
