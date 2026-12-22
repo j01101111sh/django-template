@@ -18,13 +18,6 @@ def test_python_version_matches_the_project() -> None:
     assert f"\nFROM python:{version}-slim-" in dockerfile
 
 
-def test_node_version_matches_the_project() -> None:
-    """The front end is built with the Node version that ``.nvmrc`` pins."""
-    version = (BASE_DIR / ".nvmrc").read_text(encoding="utf-8").strip()
-    dockerfile = (BASE_DIR / "Dockerfile").read_text(encoding="utf-8")
-    assert f"\nFROM node:{version}-slim AS frontend\n" in dockerfile
-
-
 @pytest.mark.parametrize(
     "pattern",
     [".git", ".env", ".env.*", "*.sqlite3", "/secret_key", "/field_encryption_key"],

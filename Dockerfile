@@ -12,7 +12,7 @@ FROM python:3.14-slim-trixie AS base
 
 
 # --- frontend: scripts and styles in static/dist ------------------------------
-FROM node:24-slim AS frontend
+FROM node:26-slim AS frontend
 
 WORKDIR /src
 
