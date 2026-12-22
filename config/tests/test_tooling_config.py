@@ -55,3 +55,13 @@ def test_pre_commit_runs_ty() -> None:
         encoding="utf-8",
     )
     assert "entry: uv run ty check\n" in config
+
+
+def test_markdownlint_hook_checks_the_files_it_is_given() -> None:
+    """``--`` ends the list of disabled rules, so it does not take the file names."""
+    config = (Path(settings.BASE_DIR) / ".pre-commit-config.yaml").read_text(
+        encoding="utf-8",
+    )
+    hook = re.search(r"id: markdownlint-fix\n(?:\s+#.*\n)*\s+args: \[(.*)\]", config)
+    assert hook is not None
+    assert hook[1].endswith('"--"')

@@ -18,7 +18,7 @@ Change one and restart.
 | `ADMIN_PASSWORD` | str | empty | no | Password of that administrator. Remove it after the first start. |
 | `ADMIN_URL` | str | `admin/` | no | URL path of the admin. |
 | `ADMIN_USERNAME` | str | empty | no | Username of the administrator that a starting container creates if the site has none. Used with ADMIN_PASSWORD. |
-| `APP_BASE_URL` | url | `http://localhost:8000` | in production | The address people use to reach the site, such as https://www.example.com. Allowed hosts, trusted origins, secure cookies and proxy settings follow from it. |
+| `APP_BASE_URL` | url | `http://localhost:8000` | in production | The address people use to reach the site, such as `https://www.example.com`. Allowed hosts, trusted origins, secure cookies and proxy settings follow from it. |
 | `APP_COMMIT` | str | empty | no | Git commit of the running image. The image build sets it; do not set it yourself. |
 | `APP_VERSION` | str | `dev` | no | Version of the running image, such as 1.2.3 or edge. The image build sets it; do not set it yourself. |
 | `CLIENT_IP_HEADER` | str | empty | no | Header in which the proxy passes on the visitor's IP address, such as X-Forwarded-For or X-Real-IP. An https site without it has no limit per address. |

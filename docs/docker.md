@@ -36,7 +36,8 @@ To run a management command, use the running container:
 docker exec CONTAINER python manage.py create_setup_link
 ```
 
-This one prints a link for creating the [first administrator](accounts.md#the-first-administrator).
+This one prints a link for creating the
+[first administrator](accounts.md#the-first-administrator).
 
 To run it with PostgreSQL and Redis in one command, use [Docker Compose](compose.md).
 
@@ -76,8 +77,8 @@ has one, which creates the [first administrator](accounts.md#the-first-administr
 ## The data volume
 
 `/data` holds what the app writes to disk: generated secret keys, and the database file
-if you use SQLite. Mount a volume there and [back it up](backup.md). Without one, both are lost when
-the container is replaced.
+if you use SQLite. Mount a volume there and [back it up](backup.md). Without one, both are
+lost when the container is replaced.
 
 A new named volume belongs to `app` already. If you mount a host folder instead, give it
 to that user first: `chown 10001:10001 FOLDER`.
@@ -116,8 +117,8 @@ Gunicorn uses.
   `https://NAME.up.railway.app`. See [base-url.md](base-url.md).
 - For a new site, set `ADMIN_USERNAME` and `ADMIN_PASSWORD`, and remove the password after
   the first deploy.
-- Set `CLIENT_IP_HEADER=X-Real-IP`, so that failed sign-ins and new accounts are limited per visitor. See
-  [accounts.md](accounts.md).
+- Set `CLIENT_IP_HEADER=X-Real-IP`, so that failed sign-ins and new accounts are limited
+  per visitor. See [accounts.md](accounts.md).
 - With Railway's PostgreSQL, set `SECRET_KEY` and `FIELD_ENCRYPTION_KEY` as variables.
   No volume is needed.
 - With SQLite, attach a volume at `/data`. Railway's volumes belong to root, so also set

@@ -54,7 +54,9 @@ repos:
     rev: v0.50.1
     hooks:
       - id: markdownlint-fix
-        args: ["--disable", "MD033"]
+        # `--disable` takes every word after it, so `--` must end the list. Without it,
+        # the file names count as rules and no file is checked.
+        args: ["--disable", "MD033", "--"]
 
   - repo: local
     hooks:
