@@ -19,7 +19,7 @@ DATABASE_CHOICES = (
     "or to sqlite:///db.sqlite3 for SQLite."
 )
 
-CACHE_TABLE = "my_cache_table"
+CACHE_TABLE = "database_cache"
 
 
 def _scheme(url: str) -> str:
