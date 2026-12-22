@@ -6,9 +6,7 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description"
-              content="{% block meta_description %}Description{% endblock meta_description %}" />
-        <meta name="keywords"
-              content="{% block meta_keywords %}one, two, three{% endblock meta_keywords %}" />
+              content="{% block meta_description %}{{ site_name }}{% endblock meta_description %}" />
         <title>
             {% block title %}
                 {{ site_name }}

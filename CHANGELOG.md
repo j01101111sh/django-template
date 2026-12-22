@@ -31,3 +31,4 @@ What changed for people who run or build on this project. The format follows
 - The apps are named `core` and `accounts` instead of `projname` and `users`.
 - The Docker image runs as an unprivileged user and prepares the database when it starts.
 - Django 6.1, and Python 3.15 in the image.
+- Without Redis, the cache table is named `database_cache` instead of `my_cache_table`.

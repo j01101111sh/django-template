@@ -25,8 +25,20 @@ class SiteNameTests(TestCase):
             status_code=404,
         )
 
+    def test_pages_describe_themselves_with_the_setting(self) -> None:
+        """A page without a description of its own uses the name, escaped."""
+        runtime_settings.save("SITE_NAME", "Acme & Co")
+        home = self.client.get(reverse("splash"))
+        self.assertContains(
+            home,
+            '<meta name="description" content="Acme &amp; Co" />',
+            html=True,
+        )
+
     def test_no_placeholder_remains(self) -> None:
-        """No template holds a name to replace by hand."""
+        """No template holds a name or filler text to replace by hand."""
         for path in (Path(settings.BASE_DIR) / "templates").rglob("*.html"):
-            with self.subTest(path=path.name):
-                assert "[PROJECT NAME]" not in path.read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8")
+            for filler in ("[PROJECT NAME]", "one, two, three", "something for stuff"):
+                with self.subTest(path=path.name, filler=filler):
+                    assert filler not in text
