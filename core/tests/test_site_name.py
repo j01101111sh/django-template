@@ -17,7 +17,7 @@ class SiteNameTests(TestCase):
         runtime_settings.save("SITE_NAME", "Acme & Co")
         home = self.client.get(reverse("splash"))
         self.assertContains(home, "Welcome | Acme &amp; Co")
-        self.assertContains(home, 'href="/">Acme &amp; Co</a>')
+        self.assertContains(home, 'font-bold no-underline">Acme &amp; Co</a>')
         missing = self.client.get("/no-such-page/")
         self.assertContains(
             missing,

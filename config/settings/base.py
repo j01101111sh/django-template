@@ -70,8 +70,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "crispy_forms",
-    "crispy_bootstrap5",
     "core",
     "accounts",
     "blog",
@@ -191,6 +189,10 @@ STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
+# Written by `npm run build`. The `frontend` template tags read it to find the hashed
+# file names. See docs/frontend.md.
+FRONTEND_MANIFEST_PATH = BASE_DIR / "static" / "dist" / "manifest.json"
+
 # Custom User Model
 AUTH_USER_MODEL = "accounts.User"
 
@@ -247,10 +249,6 @@ ADMIN_URL = env.get_str(
     description="Reserved for the admin's URL path. Not used yet: the admin is always "
     "served at admin/.",
 )
-
-# Crispy Forms
-CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
-CRISPY_TEMPLATE_PACK = "bootstrap5"
 
 # Caching: Redis by default, or a database table. See docs/database-and-cache.md.
 REDIS_URL = env.get_str(

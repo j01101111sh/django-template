@@ -1,0 +1,33 @@
+{% comment %}
+Previous and next links for a Django `Page`. Other query parameters are kept.
+Renders nothing when there is only one page.
+
+Include with:
+  page_obj  a django.core.paginator.Page (required)
+  region    id of the element to update in place with htmx (optional). The view
+            must use HtmxPartialMixin with a partial that renders that element.
+{% endcomment %}
+{% partialdef pagination %}
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav aria-label="Pagination"
+             class="mt-6 flex items-center justify-between gap-2">
+            {% if page_obj.has_previous %}
+                <a href="{% querystring page=page_obj.previous_page_number %}"
+                   rel="prev"
+                   {% if region %}id="{{ region }}-previous" hx-boost="true" hx-target="#{{ region }}" hx-swap="outerHTML show:top"{% endif %}
+                   class="btn btn-secondary">Previous</a>
+            {% else %}
+                <span class="btn btn-secondary opacity-50" aria-hidden="true">Previous</span>
+            {% endif %}
+            <p class="text-sm text-ink-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
+            {% if page_obj.has_next %}
+                <a href="{% querystring page=page_obj.next_page_number %}"
+                   rel="next"
+                   {% if region %}id="{{ region }}-next" hx-boost="true" hx-target="#{{ region }}" hx-swap="outerHTML show:top"{% endif %}
+                   class="btn btn-secondary">Next</a>
+            {% else %}
+                <span class="btn btn-secondary opacity-50" aria-hidden="true">Next</span>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endpartialdef %}

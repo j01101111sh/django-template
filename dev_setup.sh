@@ -27,6 +27,14 @@ rm -Rf htmlcov/ staticfiles/
 echo -e "${CYAN}Syncing dependencies with uv...${NC}"
 uv sync
 
+echo -e "${CYAN}Installing and building the front end...${NC}"
+if ! command -v npm > /dev/null; then
+    echo -e "${YELLOW}npm was not found. Install the Node version in .nvmrc, then run this script again.${NC}"
+    exit 1
+fi
+npm ci --no-audit --no-fund
+npm run build
+
 # 2. Install pre-commit hooks
 echo -e "${CYAN}Installing pre-commit hooks...${NC}"
 uv run pre-commit install --install-hooks
@@ -85,4 +93,5 @@ echo -e "${CYAN}Verifying setup...${NC}"
 uv run python manage.py check
 
 echo -e "${GREEN}Setup complete.${NC}"
+echo -e "Rebuild the front end when it changes: ${CYAN}npm run dev${NC}"
 echo -e "Run the server with: ${CYAN}uv run python manage.py runserver${NC}"

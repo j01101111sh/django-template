@@ -202,6 +202,18 @@ class BlogViewTests(TestCase):
         response = self.client.get(reverse("blog:post_list") + "?page=999")
         assert response.status_code == 404
 
+    def test_post_list_partial(self) -> None:
+        """Paging with htmx returns only the list, without drafts."""
+        response = self.client.get(
+            reverse("blog:post_list"),
+            headers={"HX-Request-Type": "partial"},
+        )
+        assert response.content.strip().startswith(b'<div id="posts">')
+        self.assertContains(response, "Published Post")
+        self.assertNotContains(response, "Draft Post")
+        self.assertNotContains(response, "Site Announcements")
+        assert "HX-Request-Type" in response["Vary"]
+
     def test_post_list_empty(self) -> None:
         """Test that the list view displays a specific message when no posts exist."""
         # Clear posts created in setUp so the database is empty for this specific test
