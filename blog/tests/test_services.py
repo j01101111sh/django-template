@@ -17,8 +17,8 @@ class BlogPermissionTests(TestCase):
     @override
     def setUp(self) -> None:
         """Create a staff author, a regular user, a published post and a draft."""
-        self.staff, _ = UserFactory.create(is_staff=True)
-        self.user, _ = UserFactory.create()
+        self.staff = UserFactory.create(is_staff=True)
+        self.user = UserFactory.create()
         self.published, self.draft = (
             Post.objects.create(
                 title=slug,

@@ -1,34 +1,24 @@
-"""Factories that create test data."""
+"""Factory for users."""
 
 import secrets
 
+import factory
+from factory.django import DjangoModelFactory, Password
+
 from accounts.models import User
 
+# Every user from the factory has this password, so that tests can log in.
+DEFAULT_PASSWORD = secrets.token_urlsafe(16)
 
-class UserFactory:
-    """Factory for creating Django User instances for testing purposes."""
 
-    @staticmethod
-    def create(
-        password: str | None = None,
-        **kwargs: object,
-    ) -> tuple[User, str]:
-        """Creates a new user instance.
+class UserFactory(DjangoModelFactory[User]):
+    """Builds an active user without any rights."""
 
-        Args:
-            password: The password to set. If None, a random URL-safe string is generated.
-            **kwargs: Additional fields for the user (e.g., username, email).
+    class Meta:
+        """What to build."""
 
-        Returns:
-            A tuple containing (user_instance, plain_text_password).
-        """
-        if "username" not in kwargs:
-            kwargs["username"] = f"user_{secrets.token_hex(4)}"
+        model = User
 
-        if "email" not in kwargs:
-            kwargs["email"] = f"{kwargs['username']}@example.com"
-
-        plain_password = password or secrets.token_urlsafe(16)
-        user = User.objects.create_user(password=plain_password, **kwargs)  # ty: ignore[invalid-argument-type]  # callers pass valid fields
-
-        return user, plain_password
+    username = factory.Sequence(lambda n: f"user{n}")
+    email = factory.LazyAttribute(lambda user: f"{user.username}@example.com")
+    password = Password(DEFAULT_PASSWORD)

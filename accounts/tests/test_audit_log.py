@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from accounts.models import AccountEvent, AccountEventKind, User
 from accounts.services.audit_log import account_name, record_event
-from accounts.tests.factories import UserFactory
+from accounts.tests.factories import DEFAULT_PASSWORD, UserFactory
 
 pytestmark = pytest.mark.django_db
 
@@ -21,8 +21,11 @@ def kinds(user_id: int) -> list[str]:
 
 def test_signing_in_and_out_is_recorded_with_the_address(client: Client) -> None:
     """Each event has the account and the address, and no separate actor."""
-    user, password = UserFactory.create()
-    client.post(reverse("login"), {"username": user.username, "password": password})
+    user = UserFactory.create()
+    client.post(
+        reverse("login"),
+        {"username": user.username, "password": DEFAULT_PASSWORD},
+    )
     response = client.post(reverse("logout"), follow=True)
     assert "You are logged out." in response.content.decode()
     assert kinds(user.pk) == ["created", "signed_in", "signed_out"]
@@ -39,7 +42,7 @@ def test_a_sign_out_without_an_account_is_not_recorded() -> None:
 
 def test_loading_a_fixture_records_nothing() -> None:
     """Restoring accounts does not look like creating them."""
-    user, _ = UserFactory.create()
+    user = UserFactory.create()
     saved = serializers.serialize("json", [user])
     AccountEvent.objects.all().delete()
     user.delete()
@@ -50,8 +53,8 @@ def test_loading_a_fixture_records_nothing() -> None:
 
 def test_an_event_names_accounts_that_are_gone() -> None:
     """Events outlive the account, by its number."""
-    user, _ = UserFactory.create(username="member")
-    staff, _ = UserFactory.create(username="helper")
+    user = UserFactory.create(username="member")
+    staff = UserFactory.create(username="helper")
     event = record_event(
         AccountEventKind.PASSWORD_CHANGED,
         user_id=user.pk,
@@ -72,7 +75,7 @@ def test_an_event_names_accounts_that_are_gone() -> None:
 
 def test_the_admin_shows_events_but_changes_none(admin_client: Client) -> None:
     """Even a superuser can only read them."""
-    user, _ = UserFactory.create(username="member")
+    user = UserFactory.create(username="member")
     event = AccountEvent.objects.get(user=user)
     listing = admin_client.get(reverse("admin:accounts_accountevent_changelist"))
     assert "member" in listing.content.decode()

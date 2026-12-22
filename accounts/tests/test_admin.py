@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import AccountEvent, AccountEventKind, User
-from accounts.tests.factories import UserFactory
+from accounts.tests.factories import DEFAULT_PASSWORD, UserFactory
 
 
 class UserAdminTests(TestCase):
@@ -14,8 +14,8 @@ class UserAdminTests(TestCase):
 
     def test_change_page_edits_profile_and_links_to_password(self) -> None:
         """Staff can edit the profile fields and reach the password form."""
-        staff, _ = UserFactory.create(is_staff=True, is_superuser=True)
-        user, password = UserFactory.create()
+        staff = UserFactory.create(is_staff=True, is_superuser=True)
+        user = UserFactory.create()
         self.client.force_login(staff)
         url = reverse("admin:accounts_user_change", args=[user.pk])
 
@@ -36,11 +36,11 @@ class UserAdminTests(TestCase):
         assert response.status_code == 302
         user.refresh_from_db()
         assert user.bio == "Edited by staff"
-        assert user.check_password(password)
+        assert user.check_password(DEFAULT_PASSWORD)
 
     def test_staff_add_a_user(self) -> None:
         """The add page works, with the profile fields on it."""
-        staff, _ = UserFactory.create(is_staff=True, is_superuser=True)
+        staff = UserFactory.create(is_staff=True, is_superuser=True)
         self.client.force_login(staff)
         url = reverse("admin:accounts_user_add")
         self.assertContains(self.client.get(url), 'name="bio"')
@@ -61,8 +61,8 @@ class UserAdminTests(TestCase):
 
     def test_password_changes_and_deletions_name_the_staff_member(self) -> None:
         """The audit log tells who changed or deleted someone else's account."""
-        staff, _ = UserFactory.create(is_staff=True, is_superuser=True)
-        users = [UserFactory.create()[0] for _ in range(3)]
+        staff = UserFactory.create(is_staff=True, is_superuser=True)
+        users = [UserFactory.create() for _ in range(3)]
         self.client.force_login(staff)
         url = reverse("admin:auth_user_password_change", args=[users[0].pk])
         password = secrets.token_urlsafe(16)

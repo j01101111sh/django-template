@@ -13,7 +13,7 @@ class UserModelTests(TestCase):
 
     def test_create_user(self) -> None:
         """Test that a user can be created with a username and password."""
-        user, _ = UserFactory.create(
+        user = UserFactory.create(
             username="testuser",
         )
         assert user.username == "testuser"
@@ -36,7 +36,7 @@ class UserModelTests(TestCase):
 
     def test_profile_fields(self) -> None:
         """Test that custom profile fields can be saved."""
-        user, _ = UserFactory.create(
+        user = UserFactory.create(
             bio="I love mystery movies.",
             location="Baker Street",
             website="https://example.com",
@@ -48,18 +48,18 @@ class UserModelTests(TestCase):
     def test_test_user_flag(self) -> None:
         """Test the is_test_user flag."""
         # Test default is False
-        user_normal, _ = UserFactory.create()
+        user_normal = UserFactory.create()
         assert not user_normal.is_test_user
 
         # Test setting to True
-        user_test, _ = UserFactory.create(
+        user_test = UserFactory.create(
             is_test_user=True,
         )
         assert user_test.is_test_user
 
     def test_string_representation(self) -> None:
         """Test the model's string representation uses the username."""
-        user, _ = UserFactory.create(
+        user = UserFactory.create(
             username="testuser2",
         )
         assert str(user) == "testuser2"

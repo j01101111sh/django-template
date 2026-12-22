@@ -14,7 +14,7 @@ URL = "/ui-kit/"
 @pytest.fixture
 def staff_client(client: Client) -> Client:
     """Return a client signed in as staff."""
-    user, _ = UserFactory.create(is_staff=True)
+    user = UserFactory.create(is_staff=True)
     client.force_login(user)
     return client
 
@@ -30,7 +30,7 @@ def test_anonymous_is_sent_to_log_in(client: Client) -> None:
 @pytest.mark.django_db
 def test_other_users_are_refused(client: Client) -> None:
     """A signed-in user who is not staff gets a 403."""
-    user, _ = UserFactory.create()
+    user = UserFactory.create()
     client.force_login(user)
     assert client.get(URL).status_code == 403
 
@@ -38,7 +38,7 @@ def test_other_users_are_refused(client: Client) -> None:
 @pytest.mark.django_db
 def test_inactive_staff_are_refused() -> None:
     """The access rule needs an active account."""
-    user, _ = UserFactory.create(is_staff=True, is_active=False)
+    user = UserFactory.create(is_staff=True, is_active=False)
     assert not can_view_ui_kit(user)
 
 

@@ -35,7 +35,7 @@ def path_of(url: str) -> str:
 
 def staff_user() -> User:
     """Return a member of staff who may change users, but is no superuser."""
-    staff, _ = UserFactory.create(is_staff=True)
+    staff = UserFactory.create(is_staff=True)
     staff.user_permissions.add(
         *Permission.objects.filter(codename__in=["change_user", "view_user"]),
     )
@@ -62,7 +62,7 @@ def test_a_link_works_once_and_ends_a_lockout(
 ) -> None:
     """The new password works at once, and the link never again."""
     settings.LOGIN_MAX_FAILURES_PER_USERNAME = 1
-    user, _ = UserFactory.create()
+    user = UserFactory.create()
     record_failure(username=user.username, ip=None)
     url = reset_url(user)
     new = choose_password(client, url)
@@ -79,7 +79,7 @@ def test_a_link_works_once_and_ends_a_lockout(
 
 def test_a_newer_sign_in_ends_a_link(client: Client) -> None:
     """Someone who remembers the password makes the link useless."""
-    user, _ = UserFactory.create()
+    user = UserFactory.create()
     url = reset_url(user)
     client.force_login(user)
     page = client.get(path_of(url), follow=True)
@@ -89,7 +89,7 @@ def test_a_newer_sign_in_ends_a_link(client: Client) -> None:
 def test_staff_create_a_link_in_the_admin(client: Client) -> None:
     """The action shows the link and records who made it."""
     staff = staff_user()
-    user, _ = UserFactory.create()
+    user = UserFactory.create()
     client.force_login(staff)
     response = client.post(
         reverse(USERS),
@@ -109,7 +109,7 @@ def test_staff_create_a_link_in_the_admin(client: Client) -> None:
 def test_the_admin_action_takes_one_user(client: Client) -> None:
     """Links for several people at once would be easy to mix up."""
     client.force_login(staff_user())
-    users = [UserFactory.create()[0].pk for _ in range(2)]
+    users = [UserFactory.create().pk for _ in range(2)]
     response = client.post(
         reverse(USERS),
         {"action": "create_reset_link", "_selected_action": users},
@@ -121,7 +121,7 @@ def test_the_admin_action_takes_one_user(client: Client) -> None:
 def test_the_admin_action_shows_a_refusal(client: Client) -> None:
     """Staff who are no superuser cannot take over a superuser's account."""
     client.force_login(staff_user())
-    superuser, _ = UserFactory.create(is_superuser=True)
+    superuser = UserFactory.create(is_superuser=True)
     response = client.post(
         reverse(USERS),
         {"action": "create_reset_link", "_selected_action": [superuser.pk]},
@@ -135,8 +135,8 @@ def test_the_admin_action_shows_a_refusal(client: Client) -> None:
 def test_who_may_create_a_link() -> None:
     """The service checks for itself, whoever calls it."""
     request = RequestFactory().get("/")
-    member, _ = UserFactory.create()
-    inactive, _ = UserFactory.create(is_active=False)
+    member = UserFactory.create()
+    inactive = UserFactory.create(is_active=False)
     with pytest.raises(PermissionDenied, match="may not create"):
         create_link_as_staff(member, inactive, request)
     with pytest.raises(PermissionDenied, match="not active"):
@@ -158,7 +158,7 @@ def test_email_reset_is_off_without_a_mail_server(client: Client) -> None:
 @pytest.mark.usefixtures("mail_server")
 def test_an_email_brings_a_working_link(client: Client) -> None:
     """The mail goes to the account's address and its link works."""
-    user, _ = UserFactory.create(email="member@example.com")
+    user = UserFactory.create(email="member@example.com")
     assert reverse("password_reset") in client.get(reverse("login")).content.decode()
     response = client.post(
         reverse("password_reset"),
@@ -182,7 +182,7 @@ def test_an_email_brings_a_working_link(client: Client) -> None:
 @pytest.mark.usefixtures("mail_server")
 def test_an_unknown_address_gets_the_same_answer(client: Client) -> None:
     """The page does not tell who has an account."""
-    user, _ = UserFactory.create()
+    user = UserFactory.create()
     pages = [
         client.post(reverse("password_reset"), {"email": email})
         for email in (user.email, "nobody@example.com")
@@ -200,7 +200,7 @@ def test_requests_are_limited_per_mailbox_and_per_address(
     """Nobody can flood a mailbox, or many of them."""
     monkeypatch.setattr(reset_email, "MAX_REQUESTS_PER_ADDRESS", 1)
     monkeypatch.setattr(reset_email, "MAX_REQUESTS_PER_IP", 3)
-    emails = [UserFactory.create()[0].email for _ in range(3)]
+    emails = [UserFactory.create().email for _ in range(3)]
     for email in (emails[0], emails[0], emails[1], emails[2]):
         response = client.post(reverse("password_reset"), {"email": email})
         assert response.status_code == 302
@@ -220,7 +220,7 @@ def test_a_mail_failure_is_logged_and_not_shown(
         raise OSError("no route")
 
     monkeypatch.setattr(reset_email, "send_mail", fail)
-    user, _ = UserFactory.create()
+    user = UserFactory.create()
     response = client.post(reverse("password_reset"), {"email": user.email})
     assert response.status_code == 302
     assert f"Could not email a reset link: user_id={user.pk}" in caplog.text

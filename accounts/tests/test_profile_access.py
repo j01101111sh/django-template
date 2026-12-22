@@ -12,9 +12,9 @@ class ProfileAccessTests(TestCase):
 
     def test_only_the_owner_may_edit(self) -> None:
         """Other users, staff and anonymous visitors are refused."""
-        owner, _ = UserFactory.create()
-        other, _ = UserFactory.create()
-        staff, _ = UserFactory.create(is_staff=True)
+        owner = UserFactory.create()
+        other = UserFactory.create()
+        staff = UserFactory.create(is_staff=True)
         assert can_edit_profile(owner, owner)
         for user in (other, staff, AnonymousUser()):
             with self.subTest(user=str(user)):
