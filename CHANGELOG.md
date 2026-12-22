@@ -10,6 +10,8 @@ What changed for people who run or build on this project. The format follows
 ### Added
 
 - An operations dashboard for staff at `/ops/`, with panels that apps can add to.
+- A self-hosting guide, a guide to starting a project, and a documentation site that can be
+  published to GitHub Pages.
 - The first administrator from environment variables or a one-time setup link, invite links,
   and a limit on open sign-up.
 - Docker images for amd64 and arm64 in the GitHub Container Registry, and the version and
@@ -32,3 +34,4 @@ What changed for people who run or build on this project. The format follows
 - The apps are named `core` and `accounts` instead of `projname` and `users`.
 - The Docker image runs as an unprivileged user and prepares the database when it starts.
 - Django 6.1, and Python 3.15 in the image.
+- Without Redis, the cache table is named `database_cache` instead of `my_cache_table`.

@@ -13,7 +13,7 @@ PIP_AUDIT_VERSION=2.10.1
 
 DEFAULT_STEPS=(
   lock ruff format types pre-commit django migrations config-reference
-  deploy audit frontend pytest
+  deploy audit docs frontend pytest
 )
 ALL_STEPS=("${DEFAULT_STEPS[@]}" docker e2e)
 
@@ -49,6 +49,11 @@ check_audit() {
     --no-deps --disable-pip
 }
 
+check_docs() {
+  # -E reads every page again, so a warning cannot hide in the cache of an older build.
+  uv run sphinx-build -W --keep-going -E docs docs/_build/html
+}
+
 check_frontend() {
   [[ -d node_modules ]] || npm ci || return 1
   npm run typecheck && npm run build
@@ -77,6 +82,7 @@ run_step() {
     config-reference) uv run python manage.py generate_config_reference --check ;;
     deploy) check_deploy ;;
     audit) check_audit ;;
+    docs) check_docs ;;
     frontend) check_frontend ;;
     pytest) uv run pytest -q ;;
     docker) check_docker ;;
