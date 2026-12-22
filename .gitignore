@@ -211,3 +211,6 @@ __marimo__/
 
 .devpass
 **/.DS_Store
+
+# Front end dependencies. The build output, static/dist/, is covered by dist/ above.
+node_modules/

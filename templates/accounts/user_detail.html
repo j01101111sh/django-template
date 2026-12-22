@@ -1,55 +1,46 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <div class="container">
-        <div class="row">
-            <div class="col-md-8 offset-md-2">
-                <div class="card mt-4">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h2 class="card-title mb-0">{{ object.username }}</h2>
-                            {% if can_edit_profile %}
-                                <a class="btn btn-outline-primary"
-                                   href="{% url 'profile_edit' %}"
-                                   role="button">Edit Profile</a>
-                            {% endif %}
-                        </div>
-                        <hr />
-                        <div class="mb-3">
-                            <h5 class="text-muted">Bio</h5>
-                            {% if object.bio %}
-                                <p class="lead">{{ object.bio|linebreaksbr }}</p>
-                            {% else %}
-                                <p class="text-muted fst-italic">No bio provided.</p>
-                            {% endif %}
-                        </div>
-                        <div class="row mt-4">
-                            {% if object.location %}
-                                <div class="col-sm-6 mb-3">
-                                    <h6 class="text-muted">Location</h6>
-                                    <p>
-                                        <i class="bi bi-geo-alt"></i> {{ object.location }}
-                                    </p>
-                                </div>
-                            {% endif %}
-                            {% if object.website %}
-                                <div class="col-sm-6 mb-3">
-                                    <h6 class="text-muted">Website</h6>
-                                    <p>
-                                        <i class="bi bi-globe"></i>
-                                        <a href="{{ object.website }}"
-                                           target="_blank"
-                                           rel="noopener noreferrer">{{ object.website }}</a>
-                                    </p>
-                                </div>
-                            {% endif %}
-                        </div>
-                        <div class="mt-2">
-                            <small class="text-muted">Member since: {{ object.date_joined|date:"F Y" }}</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <section class="card mx-auto flex w-full max-w-2xl flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+            <h1 class="min-w-0 text-2xl font-bold">{{ object.username }}</h1>
+            {% if can_edit_profile %}
+                <a class="btn btn-secondary" href="{% url 'profile_edit' %}">Edit Profile</a>
+            {% endif %}
         </div>
-    </div>
+        <dl class="grid gap-6 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+                <dt class="text-sm font-medium text-ink-muted">Bio</dt>
+                {% if object.bio %}
+                    <dd>
+                        {{ object.bio|linebreaksbr }}
+                    </dd>
+                {% else %}
+                    <dd class="text-ink-muted italic">
+                        No bio provided.
+                    </dd>
+                {% endif %}
+            </div>
+            {% if object.location %}
+                <div>
+                    <dt class="text-sm font-medium text-ink-muted">Location</dt>
+                    <dd>
+                        {{ object.location }}
+                    </dd>
+                </div>
+            {% endif %}
+            {% if object.website %}
+                <div>
+                    <dt class="text-sm font-medium text-ink-muted">Website</dt>
+                    <dd>
+                        <a href="{{ object.website }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="link">{{ object.website }}</a>
+                    </dd>
+                </div>
+            {% endif %}
+        </dl>
+        <p class="text-sm text-ink-muted">Member since: {{ object.date_joined|date:"F Y" }}</p>
+    </section>
 {% endblock content %}

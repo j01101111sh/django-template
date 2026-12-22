@@ -1,11 +1,23 @@
 """Fixtures for the whole test suite."""
 
 import secrets
+from pathlib import Path
 
 import pytest
 from django.core.cache import caches
+from pytest_django.fixtures import SettingsWrapper
 
 from config.runtime_settings import RUNTIME_SETTINGS
+
+FRONTEND_MANIFEST = (
+    Path(__file__).parent / "core" / "tests" / "fixtures" / "frontend_manifest.json"
+)
+
+
+@pytest.fixture(autouse=True)
+def recorded_frontend_manifest(settings: SettingsWrapper) -> None:
+    """Render pages from a recorded Vite manifest, so tests need no front end build."""
+    settings.FRONTEND_MANIFEST_PATH = FRONTEND_MANIFEST
 
 
 @pytest.fixture(autouse=True)

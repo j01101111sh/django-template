@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% comment %}
+Shared layout of the error pages. Each one fills:
+  error_code     block, the status code
+  error_title    block, what happened
+  error_message  block, one or two sentences
+  error_action   block, the link home; empty it to leave the link out
+{% endcomment %}
+{% block content %}
+    <div class="mx-auto flex max-w-xl flex-col items-center gap-4 py-12 text-center">
+        <p class="text-6xl font-bold text-ink-muted">
+            {% block error_code %}
+            {% endblock error_code %}
+        </p>
+        <h1 class="text-2xl font-bold">
+            {% block error_title %}
+            {% endblock error_title %}
+        </h1>
+        <p class="text-lg text-ink-muted">
+            {% block error_message %}
+            {% endblock error_message %}
+        </p>
+        {% block error_action %}
+            <a href="{% url 'splash' %}" class="btn btn-primary">Go Home</a>
+        {% endblock error_action %}
+    </div>
+{% endblock content %}
