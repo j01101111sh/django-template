@@ -6,7 +6,7 @@ import pytest
 from django.contrib.auth import authenticate
 from django.test import Client
 from django.urls import reverse
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import Settings
 
 from accounts.models import AccountEvent, AccountEventKind
 from accounts.services.login_throttle import clear_failures
@@ -19,7 +19,7 @@ WRONG = secrets.token_urlsafe(16)
 
 
 @pytest.fixture(autouse=True)
-def low_limits(settings: SettingsWrapper) -> None:
+def low_limits(settings: Settings) -> None:
     """Lock out sooner than the defaults do."""
     settings.LOGIN_MAX_FAILURES_PER_USERNAME = 2
     settings.LOGIN_MAX_FAILURES_PER_IP = 4

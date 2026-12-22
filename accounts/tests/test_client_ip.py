@@ -2,7 +2,7 @@
 
 import pytest
 from django.test import RequestFactory
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import Settings
 
 from accounts.checks import check_client_ip_header
 from accounts.services.client_ip import client_ip
@@ -45,7 +45,7 @@ def test_a_proxy_header_is_ignored_unless_it_is_configured() -> None:
     ],
 )
 def test_the_configured_header_gives_the_last_address(
-    settings: SettingsWrapper,
+    settings: Settings,
     value: str,
     expected: str | None,
 ) -> None:
@@ -56,7 +56,7 @@ def test_the_configured_header_gives_the_last_address(
 
 
 def test_the_address_is_unknown_behind_an_unnamed_proxy(
-    settings: SettingsWrapper,
+    settings: Settings,
 ) -> None:
     """The proxy's own address is not used, or one visitor could lock out all."""
     settings.SECURE_PROXY_SSL_HEADER = PROXY_HEADER
@@ -68,7 +68,7 @@ def test_the_address_is_unknown_behind_an_unnamed_proxy(
     [("", None, False), ("", PROXY_HEADER, True), ("X-Real-IP", PROXY_HEADER, False)],
 )
 def test_the_deploy_check_asks_for_the_header(
-    settings: SettingsWrapper,
+    settings: Settings,
     header: str,
     proxy: tuple[str, str] | None,
     warned: bool,

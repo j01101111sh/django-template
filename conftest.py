@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import time_machine
 from django.core.cache import caches
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import Settings
 
 from config.runtime_settings import RUNTIME_SETTINGS
 from core.tests.support.clock import DEFAULT_FROZEN_AT, frozen_clock
@@ -21,7 +21,7 @@ FRONTEND_MANIFEST = (
 
 
 @pytest.fixture(autouse=True)
-def recorded_frontend_manifest(settings: SettingsWrapper) -> None:
+def recorded_frontend_manifest(settings: Settings) -> None:
     """Render pages from a recorded Vite manifest, so tests need no front end build."""
     settings.FRONTEND_MANIFEST_PATH = FRONTEND_MANIFEST
 

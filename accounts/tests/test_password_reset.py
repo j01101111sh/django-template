@@ -9,7 +9,7 @@ from django.core import mail
 from django.core.exceptions import PermissionDenied
 from django.test import Client, RequestFactory
 from django.urls import reverse
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import Settings
 
 from accounts.models import AccountEvent, AccountEventKind, User
 from accounts.services import reset_email
@@ -23,7 +23,7 @@ USERS = "admin:accounts_user_changelist"
 
 
 @pytest.fixture
-def mail_server(settings: SettingsWrapper) -> None:
+def mail_server(settings: Settings) -> None:
     """Turn email reset on. Django's test runner collects what is sent."""
     settings.EMAIL_URL = "smtp://mail.example.com"
 
@@ -58,7 +58,7 @@ def choose_password(client: Client, url: str) -> str:
 
 def test_a_link_works_once_and_ends_a_lockout(
     client: Client,
-    settings: SettingsWrapper,
+    settings: Settings,
 ) -> None:
     """The new password works at once, and the link never again."""
     settings.LOGIN_MAX_FAILURES_PER_USERNAME = 1
