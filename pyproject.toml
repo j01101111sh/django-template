@@ -19,6 +19,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "axe-playwright-python>=0.1.10",
     "bandit>=1.9.3",
     "diff-cover>=12.0.0",
     "django-coverage-plugin>=3.2.2",
@@ -29,6 +30,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-django>=4.14.0",
+    "pytest-playwright>=0.10.0",
     "pytest-socket>=0.8.1",
     "pytest-xdist>=3.9.0",
     "pyyaml>=6.0.5",
@@ -129,7 +131,7 @@ line-ending = "auto"
 
 [tool.bandit.assert_used]
 # pytest tests assert by design; asserts elsewhere are still flagged.
-skips = ["*/tests/*"]
+skips = ["*/tests/*", "e2e/*", "*/e2e/*"]
 
 [tool.djlint]
 profile = "django"
@@ -145,7 +147,8 @@ indent_size = 2
 indent_size = 2
 
 [tool.pytest.ini_options]
-addopts = "--ds=config.settings.test --reuse-db -n auto --cov --cov-report=html --cov-report=xml"
+# The browser tests need a running site and have their own e2e/pytest.ini.
+addopts = "--ignore=e2e --ds=config.settings.test --reuse-db -n auto --cov --cov-report=html --cov-report=xml"
 python_files = [
     "test_*.py",
 ]
@@ -158,6 +161,7 @@ core = "ctrace"
 branch = true
 source = ["."]
 omit = [
+    "e2e/*",
     "*/migrations/*",
     "*/tests/*",
     "*/__init__.py",
@@ -198,6 +202,7 @@ coverage-xml = "coverage.xml"
 compare-branch = "origin/main"  # Or your default branch
 fail-under = 0
 ignore-files = [
+    "e2e/*",
     "*/migrations/*",
     "*/tests/*",
     "*/__init__.py",

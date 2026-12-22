@@ -1,0 +1,6 @@
+# Runs compose.yaml with an image that is already built. scripts/e2e.sh uses it.
+services:
+  web:
+    image: ${E2E_IMAGE:?set E2E_IMAGE to the image to test}
+    # Test exactly this image, never one with the same name from a registry.
+    pull_policy: never

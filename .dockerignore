@@ -31,6 +31,10 @@ env
 coverage.xml
 htmlcov
 
+# Browser tests, which run outside the image
+e2e
+e2e-results
+
 # Build output, made again inside the image
 node_modules
 static/dist

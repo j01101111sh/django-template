@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the checks CI runs, printing one pass or fail line per step.
 #
-#   scripts/check.sh                 every step except docker
+#   scripts/check.sh                 every step except docker and e2e
 #   scripts/check.sh deploy audit    only the named steps
 #
 # See docs/ci.md for what each step covers. A failing step prints its output,
@@ -15,7 +15,7 @@ DEFAULT_STEPS=(
   lock ruff format types pre-commit django migrations config-reference
   deploy audit frontend pytest
 )
-ALL_STEPS=("${DEFAULT_STEPS[@]}" docker)
+ALL_STEPS=("${DEFAULT_STEPS[@]}" docker e2e)
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
@@ -61,6 +61,10 @@ check_docker() {
     scripts/check_backup.sh
 }
 
+check_e2e() {
+  docker build --tag app:check . && scripts/e2e.sh app:check
+}
+
 run_step() {
   case "$1" in
     lock) uv lock --check ;;
@@ -76,6 +80,7 @@ run_step() {
     frontend) check_frontend ;;
     pytest) uv run pytest -q ;;
     docker) check_docker ;;
+    e2e) check_e2e ;;
   esac
 }
 

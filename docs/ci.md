@@ -15,6 +15,7 @@ always finish.
 | `pytest (sqlite)` | the same on SQLite without Redis | yes |
 | `pre-commit` | every other pre-commit hook on all files | yes |
 | `docker` | builds the image and [starts it](docker.md#testing-the-image) on SQLite, and on PostgreSQL with Redis; starts each [Compose stack](compose.md); [backs up and restores](backup.md) PostgreSQL | yes |
+| `e2e` | builds the image and runs the [browser tests](e2e.md) against it; does nothing when a pull request changes only documentation | yes |
 | `security` | `check --deploy` on the production settings, and `pip-audit` on the runtime dependencies | no |
 
 `security` is not required because a newly published advisory would block pull
@@ -81,6 +82,7 @@ scripts/check.sh ruff format types
 | `django`, `migrations`, `config-reference`, `pytest` | `pytest (postgres)` and `pytest (sqlite)` |
 | `deploy`, `audit` | `security` |
 | `docker` | `docker`; runs only when named |
+| `e2e` | `e2e`; runs only when named, and needs [a browser](e2e.md#run-them) |
 
 The Django and test steps use the database and cache your environment or `.env`
 configures, and fail when no database is set. To run the tests the way each CI job
