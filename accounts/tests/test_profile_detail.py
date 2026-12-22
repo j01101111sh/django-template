@@ -1,5 +1,7 @@
 """Tests for viewing a profile."""
 
+from typing import override
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -9,6 +11,7 @@ from accounts.tests.factories import UserFactory
 class UserDetailViewTests(TestCase):
     """The public profile page."""
 
+    @override
     def setUp(self) -> None:
         """Create the profile's owner and another user."""
         self.user, self.password = UserFactory.create(

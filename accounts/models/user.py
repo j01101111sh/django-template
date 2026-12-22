@@ -1,5 +1,7 @@
 """The project's user model."""
 
+from typing import override
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.urls import reverse
@@ -34,6 +36,7 @@ class User(AbstractUser):
         """Return the address of the user's public profile."""
         return reverse("user_detail", kwargs={"username": self.username})
 
+    @override
     def __str__(self) -> str:
         """Return the username."""
         return self.username

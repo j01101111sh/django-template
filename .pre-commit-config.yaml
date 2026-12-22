@@ -72,16 +72,16 @@ repos:
         entry: uv run bandit -c pyproject.toml
         language: system
         types: [python]
-      - id: mypy
-        name: mypy
-        entry: uv run mypy --strict .
+      - id: ty
+        name: ty
+        entry: uv run ty check
         language: system
         types: [python]
         pass_filenames: false
       - id: suppression-reason
         # A suppression must end with its own `# reason` comment, for example
         # `# noqa: F401  # registers the signal receivers`.
-        # Ruff enforces the rule codes (PGH003, PGH004).
+        # Rule codes are enforced by ruff (PGH003, PGH004) and ty (blanket-ignore-comment).
         name: suppressions give a reason
         entry: '(?i)#\s*(ty:\s*ignore|type:\s*ignore|((ruff|flake8):\s*)?noqa|nosec)\b[^#]*(#\s*)?$'
         language: pygrep

@@ -1,5 +1,7 @@
 """Tests for the blog's permission rules."""
 
+from typing import override
+
 from django.contrib.auth.models import AnonymousUser
 from django.test import TestCase
 
@@ -12,6 +14,7 @@ from blog.services.post_access import can_edit_posts, visible_posts
 class BlogPermissionTests(TestCase):
     """Staff write and see everything; everyone else sees published posts."""
 
+    @override
     def setUp(self) -> None:
         """Create a staff author, a regular user, a published post and a draft."""
         self.staff, _ = UserFactory.create(is_staff=True)

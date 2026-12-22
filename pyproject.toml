@@ -20,14 +20,14 @@ dev = [
     "bandit>=1.9.3",
     "diff-cover>=12.0.0",
     "django-coverage-plugin>=3.2.2",
-    "django-stubs[compatible-mypy]>=6.1.3",
-    "mypy>=2.3.1",
+    "django-types>=0.25.0",
     "pre-commit>=4.5.1",
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
     "pytest-django>=4.11.1",
     "pytest-xdist>=3.8.0",
     "ruff>=0.17.8",
+    "ty>=1.5.0",
     "types-markdown>=3.11.4.20261217",
 ]
 prod = [
@@ -199,22 +199,23 @@ ignore-files = [
     "requirements.txt",
 ]
 
-[tool.mypy]
-python_version = "3.14"
-check_untyped_defs = true
-ignore_missing_imports = true
-warn_unused_ignores = true
-warn_redundant_casts = true
-warn_unused_configs = true
-plugins = [
-    "mypy_django_plugin.main",
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+exclude = [
+    "**/migrations/*.py",
 ]
-disable_error_code = ["unused-ignore","type-arg"]
 
-[[tool.mypy.overrides]]
-# Django migrations should not produce any errors:
-module = "*.migrations.*"
-ignore_errors = true
+[tool.ty.analysis]
+# Only `ty: ignore[rule]` suppresses a diagnostic; bare `type: ignore` is not honoured.
+respect-type-ignore-comments = false
 
-[tool.django-stubs]
-django_settings_module = "config.settings.dev"
+[tool.ty.rules]
+# Strict: every rule is an error, including those ty leaves at warn or off by default.
+# This covers blanket-ignore-comment (a suppression must name its rule) and
+# unused-ignore-comment (stale suppressions fail the check).
+all = "error"
+
+[tool.ty.terminal]
+error-on-warning = true

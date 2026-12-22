@@ -1,6 +1,6 @@
 """The profile page."""
 
-from typing import Any
+from typing import Any, override
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -17,8 +17,12 @@ class UserDetailView(LoginRequiredMixin, DetailView):
     slug_url_kwarg = "username"
     template_name = "accounts/user_detail.html"
 
+    @override
     def get_context_data(self, **kwargs: object) -> dict[str, Any]:
         """Tell the template whether to offer editing."""
         context = super().get_context_data(**kwargs)
-        context["can_edit_profile"] = can_edit_profile(self.request.user, self.object)
+        context["can_edit_profile"] = can_edit_profile(
+            self.request.user,
+            context["object"],
+        )
         return context

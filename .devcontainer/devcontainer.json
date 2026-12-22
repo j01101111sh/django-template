@@ -11,6 +11,7 @@
         "python-envs.defaultEnvManager": "ms-python.python:system",
         "python.terminal.activateEnvironment": true,
         "editor.formatOnSave": true,
+        "python.languageServer": "None",
         "python.testing.unittestEnabled": false,
         "python.testing.pytestEnabled": true,
         "python.testing.pytestArgs": [
@@ -19,14 +20,13 @@
       },
       "extensions": [
         "ms-python.python",
-        "ms-python.vscode-pylance",
         "batisteo.vscode-django",
         "charliermarsh.ruff",
         "esbenp.prettier-vscode",
         "ms-python.debugpy",
         "ms-python.vscode-python-envs",
         "tamasfe.even-better-toml",
-        "ms-python.mypy-type-checker"
+        "astral-sh.ty"
       ]
     }
   },

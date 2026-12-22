@@ -1,6 +1,6 @@
 """Tests for the announcement model, views and admin."""
 
-from typing import Any, cast
+from typing import override
 
 import pytest
 from django.contrib.admin.sites import AdminSite
@@ -17,6 +17,7 @@ from blog.models import Post
 class BlogModelTests(TestCase):
     """Creating announcements."""
 
+    @override
     def setUp(self) -> None:
         """Create a staff user to act as the author."""
         self.user, _ = UserFactory.create(is_staff=True)
@@ -49,6 +50,7 @@ class BlogModelTests(TestCase):
 class BlogViewTests(TestCase):
     """The announcement list and detail pages."""
 
+    @override
     def setUp(self) -> None:
         """Create a regular user, a staff user, a published post and a draft."""
         self.user, _ = UserFactory.create()
@@ -220,6 +222,7 @@ class BlogViewTests(TestCase):
 class BlogAdminTests(TestCase):
     """The announcement admin."""
 
+    @override
     def setUp(self) -> None:
         """Create an admin site, a staff user and a regular user."""
         self.site = AdminSite()
@@ -241,14 +244,10 @@ class BlogAdminTests(TestCase):
         if not isinstance(db_field, models.ForeignKey):
             self.fail("Author field is not a ForeignKey")
 
-        # Mypy fix: Cast the specific ForeignKey type to a generic ForeignKey
-        # to satisfy the method signature expecting ForeignKey[Any].
-        db_field_generic = cast(models.ForeignKey[Any], db_field)
-
         # Call the method and capture the returned form field.
         # We cannot check kwargs side-effects because unpacking (**kwargs) passes values,
         # not the reference to the dict itself.
-        form_field = model_admin.formfield_for_foreignkey(db_field_generic, request)
+        form_field = model_admin.formfield_for_foreignkey(db_field, request)
 
         # Ensure a field was returned
         assert form_field is not None

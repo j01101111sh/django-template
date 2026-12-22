@@ -1,5 +1,7 @@
 """The announcement list page."""
 
+from typing import override
+
 from django.db.models import QuerySet
 from django.views.generic import ListView
 
@@ -18,6 +20,7 @@ class PostListView(ListView):
     context_object_name = "posts"
     paginate_by = 5
 
+    @override
     def get_queryset(self) -> QuerySet[Post]:
         """Return only published posts, unless the user is staff."""
         return visible_posts(self.request.user)

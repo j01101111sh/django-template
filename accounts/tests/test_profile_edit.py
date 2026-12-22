@@ -1,5 +1,7 @@
 """Tests for editing a profile."""
 
+from typing import override
+
 from django.contrib.messages import get_messages
 from django.test import TestCase
 from django.urls import reverse
@@ -10,6 +12,7 @@ from accounts.tests.factories import UserFactory
 class ProfileEditViewTests(TestCase):
     """The profile edit page."""
 
+    @override
     def setUp(self) -> None:
         """Create the user whose profile is edited."""
         self.user, self.password = UserFactory.create()

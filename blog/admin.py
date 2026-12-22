@@ -12,7 +12,7 @@ from blog.services.authors import eligible_authors
 
 
 @admin.register(Post)
-class PostAdmin(admin.ModelAdmin):
+class PostAdmin(admin.ModelAdmin):  # ty: ignore[missing-type-argument]  # not subscriptable at runtime
     """Admin configuration for managing blog posts."""
 
     list_display = ("title", "author", "created_at", "is_published")
