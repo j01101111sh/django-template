@@ -2,12 +2,7 @@
 
 import secrets
 
-from django.contrib.auth import get_user_model
-
 from users.models import CustomUser
-
-# Type alias for the user model
-User = get_user_model()
 
 
 class UserFactory:
@@ -34,6 +29,6 @@ class UserFactory:
             kwargs["email"] = f"{kwargs['username']}@example.com"
 
         plain_password = password or secrets.token_urlsafe(16)
-        user = User.objects.create_user(password=plain_password, **kwargs)  # type: ignore[arg-type]  # callers pass valid fields
+        user = CustomUser.objects.create_user(password=plain_password, **kwargs)  # ty: ignore[invalid-argument-type]  # callers pass valid fields
 
         return user, plain_password

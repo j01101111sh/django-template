@@ -1,5 +1,7 @@
 """Tests for viewing and editing profiles."""
 
+from typing import override
+
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
 from django.test import TestCase
@@ -13,6 +15,7 @@ User = get_user_model()
 class ProfileEditViewTests(TestCase):
     """The profile edit page."""
 
+    @override
     def setUp(self) -> None:
         """Create the user whose profile is edited."""
         self.user, self.password = UserFactory.create()
@@ -86,6 +89,7 @@ class ProfileEditViewTests(TestCase):
 class UserDetailViewTests(TestCase):
     """The public profile page."""
 
+    @override
     def setUp(self) -> None:
         """Create the profile's owner and another user."""
         self.user, self.password = UserFactory.create(

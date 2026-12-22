@@ -5,7 +5,7 @@ from django.contrib.auth.forms import UserCreationForm
 from users.models import CustomUser
 
 
-class CustomUserCreationForm(UserCreationForm):
+class CustomUserCreationForm(UserCreationForm[CustomUser]):
     """Creates an account with its profile fields."""
 
     class Meta:

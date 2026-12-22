@@ -1,6 +1,7 @@
 """Management command that fills the database with development data."""
 
 import logging
+from typing import override
 
 from django.core.management.base import BaseCommand
 
@@ -15,6 +16,7 @@ class Command(BaseCommand):
 
     help = "Generates all development data"
 
+    @override
     def handle(self, *args: object, **options: object) -> None:
         """Executes the data generation process by calling sub-commands."""
         self.stdout.write("Starting full data generation...")
