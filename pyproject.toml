@@ -23,14 +23,17 @@ dev = [
     "diff-cover>=12.0.0",
     "django-coverage-plugin>=3.2.2",
     "django-types>=0.25.0",
+    "factory-boy>=3.3.3",
     "honcho>=2.0.0",
     "pre-commit>=4.5.1",
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
     "pytest-django>=4.11.1",
+    "pytest-socket>=0.8.1",
     "pytest-xdist>=3.8.0",
     "pyyaml>=6.0.3",
     "ruff>=0.17.8",
+    "time-machine>=3.6.0",
     "ty>=1.5.0",
     "types-markdown>=3.11.4.20261217",
     "types-pyyaml>=6.0.12.20261220",
@@ -142,13 +145,17 @@ indent_size = 2
 indent_size = 2
 
 [tool.pytest.ini_options]
-addopts = "--ds=config.settings.test --reuse-db --cov --cov-report=html --cov-report=xml"
+addopts = "--ds=config.settings.test --reuse-db -n auto --cov --cov-report=html --cov-report=xml"
 python_files = [
     "test_*.py",
 ]
+# Checked by core/tests/support/coverage_gate.py. The whole project's minimum is
+# fail_under below.
+services_cov_fail_under = "95"
 
 [tool.coverage.run]
 core = "ctrace"
+branch = true
 source = ["."]
 omit = [
     "*/migrations/*",
@@ -168,7 +175,7 @@ plugins = ["django_coverage_plugin"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = false
-fail_under = 10
+fail_under = 93
 exclude_lines = [
     "pragma: no cover",
     "except Exception",

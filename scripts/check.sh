@@ -74,7 +74,7 @@ run_step() {
     deploy) check_deploy ;;
     audit) check_audit ;;
     frontend) check_frontend ;;
-    pytest) uv run pytest -q -n auto ;;
+    pytest) uv run pytest -q ;;
     docker) check_docker ;;
   esac
 }

@@ -120,7 +120,7 @@ jobs:
           DJANGO_SETTINGS_MODULE: config.settings.prod
           SECRET_KEY: ci-only
           APP_BASE_URL: http://localhost
-      - run: uv run pytest -n auto
+      - run: uv run pytest
       - name: Report coverage of the changed lines
         if: github.event_name == 'pull_request'
         run: uv run diff-cover coverage.xml --compare-branch=origin/main --fail-under=0

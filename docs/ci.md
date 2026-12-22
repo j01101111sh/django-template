@@ -11,7 +11,7 @@ always finish.
 | `ruff` | `ruff check` and `ruff format --check` on the whole repository | yes |
 | `types` | the strict type check | yes |
 | `frontend` | type-checks the TypeScript, then builds the front end | yes |
-| `pytest (postgres)` | Django's system, migration and configuration reference checks, `collectstatic` with the production settings, then the tests, on PostgreSQL with Redis | yes |
+| `pytest (postgres)` | Django's system, migration and configuration reference checks, `collectstatic` with the production settings, then the [tests](testing.md) with their coverage minimums, on PostgreSQL with Redis | yes |
 | `pytest (sqlite)` | the same on SQLite without Redis | yes |
 | `pre-commit` | every other pre-commit hook on all files | yes |
 | `docker` | builds the image and [starts it](docker.md#testing-the-image) on SQLite, and on PostgreSQL with Redis; starts each [Compose stack](compose.md); [backs up and restores](backup.md) PostgreSQL | yes |

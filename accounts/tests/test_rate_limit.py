@@ -1,6 +1,7 @@
 """Tests for the counters behind the sign-in and reset limits."""
 
 import pytest
+import time_machine
 from django.core.cache import caches
 from django.core.cache.backends.locmem import LocMemCache
 from django.core.management import call_command
@@ -30,16 +31,17 @@ def test_clear_starts_over() -> None:
     assert LIMIT.record("a") == 1
 
 
-def test_later_events_do_not_extend_the_window(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_later_events_do_not_extend_the_window(
+    monkeypatch: pytest.MonkeyPatch,
+    clock: time_machine.Traveller,
+) -> None:
     """The window ends a fixed time after its first event."""
-    now = 1000.0
-    monkeypatch.setattr("time.time", lambda: now)
     monkeypatch.setattr(rate_limit, "cache", LocMemCache("rate-limit-window", {}))
     LIMIT.record("a")
-    now += 50
+    clock.shift(50)
     LIMIT.record("a")
     assert LIMIT.is_reached("a")
-    now += 11
+    clock.shift(11)
     assert LIMIT.count("a") == 0
 
 

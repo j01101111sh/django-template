@@ -1,5 +1,6 @@
 """Factories that build accounts objects for tests."""
 
-from .user import UserFactory
+from .account_event import AccountEventFactory
+from .user import DEFAULT_PASSWORD, UserFactory
 
-__all__ = ["UserFactory"]
+__all__ = ["DEFAULT_PASSWORD", "AccountEventFactory", "UserFactory"]

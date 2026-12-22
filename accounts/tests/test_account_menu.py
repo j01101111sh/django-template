@@ -19,7 +19,7 @@ def test_a_visitor_has_no_account_menu(client: Client) -> None:
 @pytest.mark.parametrize("is_staff", [False, True])
 def test_a_member_has_their_links_in_both_menus(client: Client, is_staff: bool) -> None:
     """Both screen sizes offer the same links, and staff the admin as well."""
-    user, _ = UserFactory.create(is_staff=is_staff)
+    user = UserFactory.create(is_staff=is_staff)
     client.force_login(user)
     page = client.get(reverse("splash")).content.decode()
     links = [

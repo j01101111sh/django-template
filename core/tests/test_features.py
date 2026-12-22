@@ -28,7 +28,7 @@ def test_feature_on_shows_its_pages_and_links(client: Client) -> None:
 def test_feature_off_hides_its_pages_and_links(client: Client) -> None:
     """Every page of the feature is a 404, for staff too; other pages still work."""
     runtime_settings.save("FEATURE_ANNOUNCEMENTS", "false")
-    user, _ = UserFactory.create(is_staff=True)
+    user = UserFactory.create(is_staff=True)
     client.force_login(user)
     list_url = reverse("blog:post_list")
     detail_url = reverse("blog:post_detail", kwargs={"slug": "any"})
